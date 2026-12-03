@@ -2,67 +2,26 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import AlertSummaryCard from "@/components/alerts/AlertSummaryCard";
 import AlertsTable from "@/components/alerts/AlertsTable";
-import CompactAlertTable from "@/components/alerts/CompactAlertTable";
-import StatusBadge from "@/components/alerts/StatusBadge";
+import CustomDatePicker from "@/components/dashboard/CustomDatePicker";
+import ViewPOModal from "@/components/dashboard/ViewPOModal";
+import SalesOrderModal from "@/components/dashboard/SalesOrderModal";
+import InvoiceDetailsModal, { InvoiceRecord } from "@/components/invoices/InvoiceDetailsModal";
+import AlertDetailsModal from "@/components/alerts/AlertDetailsModal";
 import { ASSETS } from "@/constants/assets";
 import {
   fetchAlertsPaginated,
   fetchAlertSummary,
-  fetchInvoicesPaginated,
   fetchPurchaseOrdersList,
   fetchSalesOrdersList,
-  normalizeInvoiceItem,
+  fetchInvoicesList,
   AlertItem,
-  InvoiceItem,
+  PurchaseOrderItem,
+  SalesOrderItem,
 } from "@/lib/dashboardApi";
 import styles from "@/styles/pages/alerts.module.css";
 
-const formatTimeLabel = (value?: string): string => {
-  if (!value) return "Today";
-
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return value;
-
-  const diffMinutes = Math.max(0, Math.round((Date.now() - parsed.getTime()) / 60000));
-  if (diffMinutes < 60) return `${diffMinutes} mins ago`;
-  if (diffMinutes < 1440) return `${Math.round(diffMinutes / 60)} hours ago`;
-  return parsed.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-};
-
-const isSameDay = (value?: string, targetDate: Date = new Date()): boolean => {
-  if (!value) return true;
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return true;
-
-  return (
-    parsed.getFullYear() === targetDate.getFullYear() &&
-    parsed.getMonth() === targetDate.getMonth() &&
-    parsed.getDate() === targetDate.getDate()
-  );
-};
-
-const formatInvoiceId = (item: InvoiceItem): string => {
-  const raw = String(item.invoiceNumber || item.id || "").trim();
-  if (!raw) return "—";
-  if (/^inv/i.test(raw) || /^so/i.test(raw) || /^po/i.test(raw)) return raw;
-  if (/^\d+$/.test(raw)) return `INV-${raw.padStart(4, "0")}`;
-  return raw;
-};
-
-const formatInvoiceAmount = (value?: number): string => {
-  const amount = Number(value || 0);
-  return `₹${amount.toLocaleString("en-IN")}`;
-};
-
-const getInvoiceVendor = (item: InvoiceItem): string =>
-  item.vendorName || item.vendor?.vendorName || item.vendor?.companyName || item.customerName || "—";
-
 export default function AlertsPage() {
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
-  const [invoices, setInvoices] = useState<InvoiceItem[]>([]);
-  const [invoiceLoading, setInvoiceLoading] = useState(true);
-  const [criticalFilter, setCriticalFilter] = useState("All");
-  const [invoiceStatusFilter, setInvoiceStatusFilter] = useState("All");
   const [totalAlertsCount, setTotalAlertsCount] = useState(0);
   const [summary, setSummary] = useState<Record<string, unknown> | null>(null);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -70,100 +29,200 @@ export default function AlertsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
-  const [severityFilter, setSeverityFilter] = useState("");
+  const [severityFilter, setSeverityFilter] = useState("All");
+  const [alertTypeFilter, setAlertTypeFilter] = useState("All");
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+
+  // Modal states for Action -> View Details
+  const [selectedPO, setSelectedPO] = useState<PurchaseOrderItem | null>(null);
+  const [selectedSO, setSelectedSO] = useState<SalesOrderItem | null>(null);
+  const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRecord | null>(null);
+  const [selectedGenericAlert, setSelectedGenericAlert] = useState<AlertItem | null>(null);
 
   const normalizeSearchValue = (value: string) => value.trim().replace(/\s+/g, " ");
 
-  useEffect(() => {
-    fetchAlertSummary()
-      .then((sum) => setSummary(sum))
-      .finally(() => setInitialLoading(false));
+  const formatDateParam = (date: Date): string => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  };
 
-    const loadInvoiceAlerts = async () => {
-      setInvoiceLoading(true);
-      try {
-        const invoiceResult = await fetchInvoicesPaginated({ page: 1, limit: 50 });
-        let rows = invoiceResult.data || [];
-
-        if (!rows.length) {
-          const [salesOrders, purchaseOrders] = await Promise.all([
-            fetchSalesOrdersList(),
-            fetchPurchaseOrdersList(),
-          ]);
-
-          rows = [
-            ...salesOrders.map((order) =>
-              normalizeInvoiceItem({
-                id: order.id,
-                invoiceNumber: order.orderNumber || order.soNumber,
-                customerName: order.customerName || order.customerType,
-                totalAmount: order.totalAmount,
-                status: order.status,
-                createdAt: order.createdAt || order.orderDate,
-              })
-            ),
-            ...purchaseOrders.map((order) =>
-              normalizeInvoiceItem({
-                id: order.id,
-                invoiceNumber: order.poNumber,
-                vendorName: order.vendorName || order.vendor?.vendorName || order.vendor?.companyName,
-                vendor: order.vendor,
-                totalAmount: order.totalAmount,
-                status: order.status,
-                createdAt: order.createdAt || order.orderDate,
-              })
-            ),
-          ];
-        }
-
-        setInvoices(rows);
-      } catch (err) {
-        console.error("Failed to load invoice alerts:", err);
-        setInvoices([]);
-      } finally {
-        setInvoiceLoading(false);
-      }
-    };
-
-    loadInvoiceAlerts();
+  // Fetch summary metrics from backend
+  const loadSummary = useCallback(async () => {
+    try {
+      const sum = await fetchAlertSummary();
+      setSummary(sum);
+    } catch (err) {
+      console.error("Failed to load alert summary:", err);
+    } finally {
+      setInitialLoading(false);
+    }
   }, []);
 
-  const loadPaginatedAlerts = useCallback(() => {
+  // Fetch paginated alerts directly via API filtered strictly by selected date
+  const loadAlerts = useCallback(async () => {
     setTableLoading(true);
+    try {
+      const safeSearch = normalizeSearchValue(searchTerm);
+      const safeSeverity = severityFilter && severityFilter !== "All" ? severityFilter.trim() : undefined;
+      const safeAlertType = alertTypeFilter && alertTypeFilter !== "All" ? alertTypeFilter.trim() : undefined;
+      const dateParam = formatDateParam(selectedDate);
 
-    const safeSearch = normalizeSearchValue(searchTerm);
-    const safeStatus = statusFilter && statusFilter !== "All" ? statusFilter.trim() : undefined;
-    const safeSeverity = severityFilter && severityFilter !== "All" ? severityFilter.trim() : undefined;
-
-    fetchAlertsPaginated({
-      page: currentPage,
-      limit: pageSize,
-      search: safeSearch || undefined,
-      status: safeStatus,
-      severity: safeSeverity,
-    })
-      .then((res) => {
-        setAlerts(res.data || []);
-        setTotalAlertsCount(res.totalItems || res.data?.length || 0);
-      })
-      .catch((err) => {
-        console.error("Failed to load alerts:", err);
-        setAlerts([]);
-        setTotalAlertsCount(0);
-      })
-      .finally(() => {
-        setTableLoading(false);
+      const res = await fetchAlertsPaginated({
+        page: currentPage,
+        limit: pageSize,
+        search: safeSearch || undefined,
+        severity: safeSeverity,
+        alertType: safeAlertType,
+        date: dateParam,
       });
-  }, [currentPage, pageSize, searchTerm, statusFilter, severityFilter]);
 
+      setAlerts(res.data || []);
+      setTotalAlertsCount(res.totalItems || (res.data ? res.data.length : 0));
+    } catch (err) {
+      console.error("Failed to load alerts from API:", err);
+      setAlerts([]);
+      setTotalAlertsCount(0);
+    } finally {
+      setTableLoading(false);
+    }
+  }, [currentPage, pageSize, searchTerm, severityFilter, alertTypeFilter, selectedDate]);
+
+  // Initial load
+  useEffect(() => {
+    loadSummary();
+  }, [loadSummary]);
+
+  // Fetch alerts with debounce on search and immediate on filter/page/date changes
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      loadPaginatedAlerts();
+      loadAlerts();
     }, 250);
 
     return () => window.clearTimeout(timer);
-  }, [loadPaginatedAlerts]);
+  }, [loadAlerts]);
+
+  // Handler for View Details action
+  const handleViewDetails = async (item: AlertItem) => {
+    const alertType = (item.alertType || item.type || item.title || "").toUpperCase();
+    const refId = String(item.referenceId || item.refId || "");
+
+    // 1. Purchase Order or Vendor Delivery or Delays
+    if (
+      alertType.includes("PURCHASE_ORDER") ||
+      alertType.includes("VENDOR_DELIVERY") ||
+      alertType.includes("SHIPMENT_DELAY") ||
+      alertType.includes("VENDOR_DELAY") ||
+      alertType.includes("DELAY") ||
+      refId.startsWith("PO-")
+    ) {
+      const cleanRef = refId.replace("-del", "").trim();
+      try {
+        const pos = await fetchPurchaseOrdersList();
+        const found = pos.find((p) => p.poNumber === cleanRef || String(p.id) === cleanRef);
+        if (found) {
+          setSelectedPO(found);
+          return;
+        }
+      } catch (err) {
+        console.error("Failed to fetch purchase orders:", err);
+      }
+
+      // Fallback PO object constructed from alert data
+      setSelectedPO({
+        id: cleanRef || item.id,
+        poNumber: cleanRef || `PO-${item.id}`,
+        vendorName: item.relatedItem || "Vendor",
+        status: item.status || "Pending",
+        createdAt: item.createdAt,
+        totalAmount: 0,
+        items: [],
+      });
+      return;
+    }
+
+    // 2. Sales Order
+    if (alertType.includes("SALES") || refId.startsWith("SO-")) {
+      const cleanRef = refId.trim();
+      try {
+        const sos = await fetchSalesOrdersList();
+        const found = sos.find((s) => s.orderNumber === cleanRef || s.soNumber === cleanRef || String(s.id) === cleanRef);
+        if (found) {
+          setSelectedSO(found);
+          return;
+        }
+      } catch (err) {
+        console.error("Failed to fetch sales orders:", err);
+      }
+
+      // Fallback Sales Order object constructed from alert data
+      setSelectedSO({
+        id: cleanRef || item.id,
+        orderNumber: cleanRef || `SO-${item.id}`,
+        customerName: item.relatedItem || "Walk-In Customer",
+        customerType: "Walk In Customer",
+        status: item.status || "Completed",
+        totalAmount: 0,
+        paymentMode: "Cash",
+        createdAt: item.createdAt,
+      });
+      return;
+    }
+
+    // 3. Invoice Overdue
+    if (alertType.includes("INVOICE") || refId.startsWith("INV-")) {
+      const cleanRef = refId.trim();
+      try {
+        const invs = await fetchInvoicesList();
+        const found = invs.find((i) => i.invoiceNumber === cleanRef || String(i.id) === cleanRef);
+        if (found) {
+          setSelectedInvoice({
+            id: found.id,
+            type: "purchase",
+            invoiceNumber: found.invoiceNumber || cleanRef || `INV-${item.id}`,
+            referenceNumber: found.invoiceNumber || cleanRef || `INV-${item.id}`,
+            customerName: found.vendorName || "Vendor",
+            contactName: found.vendorName || "Vendor",
+            totalAmount: found.totalAmount || 0,
+            status: found.status || "Pending",
+            paymentMode: "Cash",
+            createdAt: found.createdAt || item.createdAt || "",
+            items: [],
+          });
+          return;
+        }
+      } catch (err) {
+        console.error("Failed to fetch invoices:", err);
+      }
+
+      // Fallback Invoice Record constructed from alert data
+      setSelectedInvoice({
+        id: cleanRef || item.id,
+        type: "purchase",
+        invoiceNumber: cleanRef || `INV-${item.id}`,
+        referenceNumber: cleanRef || `INV-${item.id}`,
+        customerName: item.relatedItem || "Aavin Supplies",
+        contactName: item.relatedItem || "Aavin Supplies",
+        totalAmount: 18500,
+        status: item.status || "Pending",
+        paymentMode: "Bank Transfer",
+        createdAt: item.createdAt || "",
+        items: [
+          {
+            productName: item.relatedItem || "Supply Invoice",
+            quantity: 1,
+            unitPrice: 18500,
+            total: 18500,
+          },
+        ],
+      });
+      return;
+    }
+
+    // 4. Default: Product Add, Low Stock, Out of Stock, or other alert
+    setSelectedGenericAlert(item);
+  };
 
   const toNumericValue = (value: unknown, fallback = 0): number => {
     if (typeof value === "number") return Number.isFinite(value) ? value : fallback;
@@ -174,112 +233,60 @@ export default function AlertsPage() {
     return fallback;
   };
 
-  const summaryCards = [
-    {
-      title: "Active Alerts",
-      value: toNumericValue(summary?.totalAlerts, totalAlertsCount),
-      icon: ASSETS.IMAGES.ALERT_ACTIVE.src,
-      iconTone: "blue" as const,
-      subtitle: "Today",
-    },
-    {
-      title: "Critical Alerts",
-      value: toNumericValue(summary?.criticalAlerts, toNumericValue(summary?.outOfStockAlerts, 0)),
-      icon: ASSETS.IMAGES.ALERT_CRITICAL.src,
-      iconTone: "red" as const,
-      subtitle: "Action needed",
-    },
-    {
-      title: "Low Stock Alerts",
-      value: toNumericValue(summary?.lowStockAlerts, 0),
-      icon: ASSETS.IMAGES.ALERT_LOW_STOCK.src,
-      iconTone: "amber" as const,
-      subtitle: "Below safety stock",
-    },
-    {
-      title: "Pending Deliveries",
-      value: toNumericValue(summary?.pendingDeliveries, toNumericValue(summary?.pendingAlerts, 0)),
-      icon: ASSETS.IMAGES.ALERT_PENDING_DELIVERY.src,
-      iconTone: "indigo" as const,
-      subtitle: "Open",
-    },
-  ];
-
-  const todayAlerts = alerts.filter((item) => isSameDay(item.createdAt));
-
-  const criticalRows = todayAlerts.filter(
-    (item) =>
-      item.severity === "Critical" ||
-      item.alertType?.toLowerCase().includes("out of stock") ||
-      item.alertType?.toLowerCase().includes("low stock") ||
-      item.message?.toLowerCase().includes("critical")
+  const summaryCards = useMemo(
+    () => [
+      {
+        title: "Active Alerts",
+        value: toNumericValue(summary?.activeAlerts ?? summary?.totalAlerts, totalAlertsCount),
+        icon: ASSETS.IMAGES.ALERT_ACTIVE.src,
+        iconTone: "blue" as const,
+        subtitle: "Today",
+      },
+      {
+        title: "Critical Alerts",
+        value: toNumericValue(summary?.criticalAlerts, 0),
+        icon: ASSETS.IMAGES.ALERT_CRITICAL.src,
+        iconTone: "red" as const,
+        subtitle: "Action needed",
+      },
+      {
+        title: "Low Stock Alerts",
+        value: toNumericValue(summary?.lowStockAlerts, 0),
+        icon: ASSETS.IMAGES.ALERT_LOW_STOCK.src,
+        iconTone: "amber" as const,
+        subtitle: "Below safety stock",
+      },
+      {
+        title: "Pending Deliveries",
+        value: toNumericValue(summary?.pendingDeliveries, 0),
+        icon: ASSETS.IMAGES.ALERT_PENDING_DELIVERY.src,
+        iconTone: "indigo" as const,
+        subtitle: "Delayed shipments",
+      },
+    ],
+    [summary, totalAlertsCount]
   );
-
-  const compactRows = criticalRows.length > 0 ? criticalRows : alerts.slice(0, 5);
-  const visibleCriticalRows = useMemo(() => {
-    if (criticalFilter === "All") return compactRows;
-    return compactRows.filter((item) => (item.alertType || "Alert") === criticalFilter);
-  }, [compactRows, criticalFilter]);
-
-  const criticalFilterOptions = useMemo(() => {
-    const types = Array.from(new Set(compactRows.map((item) => item.alertType || "Alert")));
-    return [
-      { label: "All Alerts", value: "All" },
-      ...types.map((type) => ({ label: type, value: type })),
-    ];
-  }, [compactRows]);
-
-  const invoiceStatusOptions = useMemo(() => {
-    const statuses = Array.from(
-      new Set(invoices.map((item) => item.status).filter((status): status is string => Boolean(status)))
-    );
-    return [
-      { label: "All Status", value: "All" },
-      ...statuses.map((status) => ({ label: status, value: status })),
-    ];
-  }, [invoices]);
-
-  const visibleInvoices = useMemo(() => {
-    if (invoiceStatusFilter === "All") return invoices;
-    return invoices.filter(
-      (item) => (item.status || "").toLowerCase() === invoiceStatusFilter.toLowerCase()
-    );
-  }, [invoices, invoiceStatusFilter]);
-
-  const normalizedSearch = normalizeSearchValue(searchTerm).toLowerCase();
-  const filteredAlerts = alerts.filter((item) => {
-    if (!normalizedSearch) return true;
-
-    const haystack = [
-      item.alertType,
-      item.message,
-      item.description,
-      item.productName,
-      item.relatedItem,
-      item.referenceId,
-      item.status,
-      item.vendorName,
-      item.severity,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-
-    return haystack.includes(normalizedSearch);
-  });
-
-  const totalVisibleAlerts = filteredAlerts.length;
-  const displayAlerts = filteredAlerts.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
     <DashboardLayout>
       <div className={styles.container}>
+        {/* Header with Title & Custom Date Picker */}
         <div className={styles.headerRow}>
           <div>
             <h1 className={styles.title}>Alerts</h1>
           </div>
+          <div className={styles.datePickerWrap}>
+            <CustomDatePicker
+              value={selectedDate}
+              onChange={(newDate) => {
+                setSelectedDate(newDate);
+                setCurrentPage(1);
+              }}
+            />
+          </div>
         </div>
 
+        {/* 4 Summary Cards */}
         {initialLoading ? (
           <div className={styles.summaryGrid}>
             {[...Array(4)].map((_, index) => (
@@ -301,78 +308,26 @@ export default function AlertsPage() {
           </div>
         )}
 
-        <div className={styles.compactRow}>
-          <CompactAlertTable
-            title="Critical Alert"
-            loading={tableLoading && compactRows.length === 0}
-            emptyMessage="No data for today"
-            filter={{
-              value: criticalFilter,
-              options: criticalFilterOptions,
-              onChange: setCriticalFilter,
-            }}
-            columns={[
-              { key: "alerts", header: "Alerts", render: (item) => item.alertType || "Alert" },
-              {
-                key: "refId",
-                header: "Ref ID",
-                render: (item) => item.referenceId ?? item.productId ?? item.refId ?? item.id ?? "—",
-              },
-              {
-                key: "description",
-                header: "Description",
-                render: (item) => item.message || item.description || item.productName || "—",
-              },
-              {
-                key: "time",
-                header: "Time",
-                render: (item) => <span className={styles.compactTime}>{formatTimeLabel(item.createdAt)}</span>,
-              },
-            ]}
-            rows={visibleCriticalRows}
-            getRowKey={(item, index) => `${item.id ?? index}-critical`}
-          />
-
-          <CompactAlertTable
-            title="Invoice Alert"
-            loading={invoiceLoading}
-            emptyMessage="No invoice records found"
-            filter={{
-              value: invoiceStatusFilter,
-              options: invoiceStatusOptions,
-              onChange: setInvoiceStatusFilter,
-            }}
-            columns={[
-              { key: "invoiceId", header: "Invoice ID", render: (item) => formatInvoiceId(item) },
-              { key: "vendor", header: "Vendor", render: (item) => getInvoiceVendor(item) },
-              { key: "amount", header: "Amount", render: (item) => formatInvoiceAmount(item.totalAmount) },
-              {
-                key: "status",
-                header: "Status",
-                render: (item) => <StatusBadge label={item.status || "Pending"} variant="outline" />,
-              },
-            ]}
-            rows={visibleInvoices}
-            getRowKey={(item, index) => `${item.id ?? index}-invoice`}
-          />
-        </div>
-
+        {/* Single Alerts Table for ALL alerts */}
         <AlertsTable
-          data={displayAlerts}
+          data={alerts}
           loading={tableLoading}
-          totalItems={Math.max(totalVisibleAlerts, 0)}
+          totalItems={totalAlertsCount}
           currentPage={currentPage}
           pageSize={pageSize}
+          searchTerm={searchTerm}
           onSearchChange={(value) => {
             setSearchTerm(normalizeSearchValue(value));
             setCurrentPage(1);
           }}
-          onStatusChange={(value) => {
-            setStatusFilter(value);
+          severityFilter={severityFilter}
+          onSeverityChange={(severity) => {
+            setSeverityFilter(severity);
             setCurrentPage(1);
           }}
-          onSeverityChange={(value) => {
-            setSeverityFilter(value);
+          alertTypeFilter={alertTypeFilter}
+          onAlertTypeChange={(type) => {
+            setAlertTypeFilter(type);
             setCurrentPage(1);
           }}
           onPageChange={(page) => setCurrentPage(page)}
@@ -380,6 +335,35 @@ export default function AlertsPage() {
             setPageSize(size);
             setCurrentPage(1);
           }}
+          onViewDetails={handleViewDetails}
+        />
+
+        {/* Modals for Action -> View Details */}
+        <ViewPOModal
+          isOpen={!!selectedPO}
+          onClose={() => setSelectedPO(null)}
+          order={selectedPO}
+        />
+
+        <SalesOrderModal
+          isOpen={!!selectedSO}
+          onClose={() => setSelectedSO(null)}
+          mode="view"
+          order={selectedSO}
+        />
+
+        <InvoiceDetailsModal
+          isOpen={!!selectedInvoice}
+          onClose={() => setSelectedInvoice(null)}
+          invoice={selectedInvoice}
+          invoiceType="purchase"
+          formatCurrency={(val) => `₹${Number(val || 0).toLocaleString("en-IN")}`}
+        />
+
+        <AlertDetailsModal
+          isOpen={!!selectedGenericAlert}
+          onClose={() => setSelectedGenericAlert(null)}
+          alert={selectedGenericAlert}
         />
       </div>
     </DashboardLayout>

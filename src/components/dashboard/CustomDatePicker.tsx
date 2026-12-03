@@ -220,13 +220,18 @@ export default function CustomDatePicker({
                     today.getMonth() === viewMonth &&
                     today.getFullYear() === viewYear;
 
+                  const dayOfWeek = (firstDayOfWeek + idx) % 7;
+                  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+
                   return (
                     <div key={dayNum} className={styles.dayCell}>
                       <button
                         type="button"
                         className={`${styles.dayBtn} ${
                           isSelected ? styles.dayBtnSelected : ""
-                        } ${isToday ? styles.dayBtnToday : ""}`}
+                        } ${isToday ? styles.dayBtnToday : ""} ${
+                          isWeekend ? styles.dayBtnWeekend : ""
+                        }`}
                         onClick={() => handleDaySelect(dayNum)}
                       >
                         {dayNum}

@@ -60,14 +60,15 @@
 .popover {
   position: absolute;
   top: calc(100% + 8px);
-  left: 0;
+  right: 0;
+  left: auto;
   z-index: var(--z-modal);
-  width: 290px;
+  width: 291px;
   background-color: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-popover);
-  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  padding: 16px 18px 14px;
   animation: popoverFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -93,14 +94,14 @@
 .monthYearSelector {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
+  font-weight: 600;
+  color: #111827;
   background: none;
   border: none;
-  padding: 4px 6px;
-  margin-left: -6px;
+  padding: 2px 4px;
+  margin: 0;
   border-radius: 6px;
   cursor: pointer;
   transition: background-color 0.15s ease;
@@ -170,8 +171,8 @@
 }
 
 .dayBtn {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -180,9 +181,13 @@
   border-radius: 50%;
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: #1f2937;
   cursor: pointer;
   transition: all 0.15s ease;
+}
+
+.dayBtnWeekend:not(.dayBtnSelected) {
+  color: #9ca3af !important;
 }
 
 .dayBtn:hover:not(.dayBtnSelected) {
@@ -191,10 +196,9 @@
 }
 
 .dayBtnSelected {
-  background-color: var(--primary) !important;
-  color: var(--surface) !important;
-  font-weight: 700;
-  box-shadow: var(--shadow-primary-md);
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+  font-weight: 600;
 }
 
 .dayBtnToday:not(.dayBtnSelected) {
@@ -282,18 +286,18 @@
   justify-content: flex-end;
   gap: 8px;
   margin-top: 14px;
-  padding-top: 10px;
-  border-top: 1px solid var(--hover-bg);
+  padding-top: 0;
+  border-top: none;
 }
 
 .cancelBtn {
-  padding: 6px 16px;
+  padding: 5px 14px;
   background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
   font-size: 13px;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-weight: 500;
+  color: #374151;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -305,19 +309,17 @@
 }
 
 .okBtn {
-  padding: 6px 18px;
-  background-color: var(--primary);
+  padding: 5px 18px;
+  background-color: #2563eb;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: 6px;
   font-size: 13px;
-  font-weight: 600;
-  color: var(--surface);
+  font-weight: 500;
+  color: #ffffff;
   cursor: pointer;
   transition: all 0.15s ease;
-  box-shadow: var(--shadow-primary-sm);
 }
 
 .okBtn:hover {
   background-color: var(--primary-dark);
-  box-shadow: var(--shadow-primary-hover);
 }

@@ -64,7 +64,7 @@ export default function PerformanceTable({
   const [searchTerm, setSearchTerm] = useState("");
 
   const filterOptions: CustomSelectOption[] = [
-    { label: "All", value: "All" },
+    { label: "Status", value: "All" },
     { label: "Fast Moving", value: "Fast Moving" },
     { label: "Healthy", value: "Healthy" },
     { label: "Low Stock", value: "Low Stock" },
@@ -85,24 +85,24 @@ export default function PerformanceTable({
   return (
     <div className={styles.performanceSection}>
       <div className={styles.performanceHeader}>
-        <h3 className={styles.performanceTitle}>Product Performance</h3>
+        <h3 className={styles.performanceTitle}>Product Performance Table</h3>
         <div className={styles.performanceControls}>
           <div className={styles.searchInputWrapper}>
-            <FiSearch className={styles.searchIcon} />
             <input
               type="text"
               className={styles.searchInput}
-              placeholder="Search products..."
+              placeholder="Search by Product’s name / SKU"
               value={searchTerm}
               onChange={handleSearch}
             />
+            <FiSearch className={styles.searchIcon} />
           </div>
           <CustomSelect
             options={filterOptions}
             value={activeFilter}
             onChange={(val) => handleFilterClick(val as FilterStatus)}
-            width="145px"
-            height="36px"
+            width="125px"
+            height="35px"
           />
         </div>
       </div>
@@ -122,9 +122,9 @@ export default function PerformanceTable({
           <table className={styles.performanceTable}>
             <thead>
               <tr>
-                <th>Product Name</th>
+                <th>Product</th>
                 <th>SKU</th>
-                <th>Sold (Weekly)</th>
+                <th>Sold</th>
                 <th>Current Stock</th>
                 <th>Revenue</th>
                 <th>Status</th>
@@ -138,11 +138,10 @@ export default function PerformanceTable({
                   <td>{item.sold}</td>
                   <td>{item.currentStock}</td>
                   <td className={styles.revenueCell}>
-                    ₹ {Number(item.revenue).toLocaleString()}
+                    ₹{Number(item.revenue).toLocaleString()}
                   </td>
                   <td>
                     <span className={`${styles.statusBadge} ${getStatusBadgeClass(item.status)}`}>
-                      <span className={`${styles.statusDot} ${getStatusDotClass(item.status)}`} />
                       {item.status}
                     </span>
                   </td>

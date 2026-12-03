@@ -1,11 +1,11 @@
 .card {
-  width: 279px;
+  width: 100%;
   height: 124px;
   border-radius: 12px;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.04));
   box-shadow: var(--shadow-sm);
-  padding: 18px 18px 16px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -20,10 +20,10 @@
 }
 
 .title {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.4;
-  color: var(--text-muted);
+  line-height: normal;
+  color: rgba(31, 41, 55, 0.8);
   margin: 0;
 }
 
@@ -40,6 +40,11 @@
   flex-shrink: 0;
 }
 
+.iconWrapPadded {
+  padding: 8px;
+  box-sizing: border-box;
+}
+
 .icon {
   width: 30px !important;
   height: 30px !important;
@@ -50,12 +55,28 @@
   opacity: 1;
 }
 
+.iconPadded {
+  width: 14px !important;
+  height: 14px !important;
+  object-fit: contain;
+  display: block;
+}
+
 .blue { background: var(--tone-blue-bg); }
 .green { background: var(--tone-green-bg); }
 .purple { background: var(--tone-purple-bg); }
 .red { background: var(--tone-red-bg); }
 .amber { background: var(--tone-amber-bg); }
 .indigo { background: var(--tone-indigo-bg); }
+.teal { background: #f0fdfa; }
+
+.solidBlue { background: #2563eb; }
+.solidGreen { background: #047857; }
+.solidPurple { background: #7c2d92; }
+.solidTeal { background: #0f766e; }
+.solidRed { background: #dc2626; }
+.solidAmber { background: #d97706; }
+.solidIndigo { background: #4338ca; }
 
 .valueRow {
   display: flex;
@@ -65,17 +86,17 @@
 }
 
 .value {
-  font-size: 30px;
-  line-height: 1;
-  font-weight: 800;
-  color: var(--text-dark);
-  letter-spacing: -0.5px;
+  font-size: 32px;
+  line-height: normal;
+  font-weight: 700;
+  color: var(--text, #1f2937);
 }
 
 .subtitle {
   font-size: 12px;
-  line-height: 1.4;
-  color: var(--text-subtle);
+  font-weight: 600;
+  line-height: normal;
+  color: rgba(31, 41, 55, 0.6);
 }
 
 .titleSkeleton {

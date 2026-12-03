@@ -1,7 +1,7 @@
 import Image from "next/image";
 import styles from "./MetricCard.module.css";
 
-export type MetricCardTone = "blue" | "green" | "purple" | "red" | "amber" | "indigo" | "orange";
+export type MetricCardTone = "blue" | "green" | "purple" | "red" | "amber" | "indigo" | "orange" | "teal";
 
 interface MetricCardProps {
   title: string;
@@ -9,6 +9,7 @@ interface MetricCardProps {
   subtitle?: string;
   icon: string;
   tone?: MetricCardTone;
+  iconVariant?: "full" | "padded";
   loading?: boolean;
 }
 
@@ -18,9 +19,14 @@ export default function MetricCard({
   subtitle,
   icon,
   tone = "blue",
+  iconVariant = "full",
   loading = false,
 }: MetricCardProps) {
   const normalizedTone = tone === "orange" ? "amber" : tone;
+  const isPadded = iconVariant === "padded";
+  const toneClass = isPadded
+    ? styles[`solid${normalizedTone.charAt(0).toUpperCase()}${normalizedTone.slice(1)}`] || styles.solidBlue
+    : styles[normalizedTone] || styles.blue;
 
   if (loading) {
     return (
@@ -40,8 +46,14 @@ export default function MetricCard({
     <div className={styles.card}>
       <div className={styles.header}>
         <span className={styles.title}>{title}</span>
-        <span className={`${styles.iconWrap} ${styles[normalizedTone] || styles.blue}`}>
-          <Image src={icon} alt={title} width={30} height={30} className={styles.icon} />
+        <span className={`${styles.iconWrap} ${isPadded ? styles.iconWrapPadded : ""} ${toneClass}`}>
+          <Image
+            src={icon}
+            alt={title}
+            width={isPadded ? 14 : 30}
+            height={isPadded ? 14 : 30}
+            className={isPadded ? styles.iconPadded : styles.icon}
+          />
         </span>
       </div>
 

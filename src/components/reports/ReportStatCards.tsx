@@ -32,7 +32,7 @@ export default function ReportStatCards({ data, loading }: ReportStatCardsProps)
       tone: "green" as const,
     },
     {
-      title: "Today's total orders",
+      title: "Todays total orders",
       value: data ? `${data.todaysTotalOrders}` : "0",
       icon: ASSETS.IMAGES.REPORT_TOTAL_ORDERS.src,
       subtitle: "Orders",
@@ -42,8 +42,8 @@ export default function ReportStatCards({ data, loading }: ReportStatCardsProps)
       title: "Today's Sales",
       value: data ? `${data.todaysSales}` : "0",
       icon: ASSETS.IMAGES.REPORT_TODAYS_SALES.src,
-      subtitle: "items sold",
-      tone: "amber" as const,
+      subtitle: "Items sold",
+      tone: "teal" as const,
     },
   ];
 
@@ -57,6 +57,8 @@ export default function ReportStatCards({ data, loading }: ReportStatCardsProps)
           subtitle={loading ? "" : card.subtitle}
           icon={card.icon}
           tone={card.tone}
+          iconVariant="padded"
+          loading={loading}
         />
       ))}
     </div>

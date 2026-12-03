@@ -33,42 +33,52 @@ export default function SalesPurchaseChart({ data, loading }: SalesPurchaseChart
   }
 
   // Chart dimensions
-  const chartWidth = 380;
-  const chartHeight = 240;
-  const paddingLeft = 50;
-  const paddingRight = 20;
-  const paddingTop = 10;
-  const paddingBottom = 50;
+  const chartWidth = 515;
+  const chartHeight = 215;
+  const paddingLeft = 48;
+  const paddingRight = 16;
+  const paddingTop = 20;
+  const paddingBottom = 34;
   const drawWidth = chartWidth - paddingLeft - paddingRight;
   const drawHeight = chartHeight - paddingTop - paddingBottom;
 
   const allValues = data.flatMap((d) => [d.sales, d.purchase]);
   const maxVal = Math.max(...allValues, 1000);
-  const ySteps = [0, Math.round(maxVal * 0.33), Math.round(maxVal * 0.66), maxVal];
+  const ySteps = [
+    Math.round(maxVal * 0.25),
+    Math.round(maxVal * 0.5),
+    Math.round(maxVal * 0.75),
+    maxVal,
+  ];
 
   const barGroupWidth = drawWidth / data.length;
-  const barWidth = Math.min(barGroupWidth * 0.3, 24);
-  const barGap = 4;
+  const barWidth = 16;
+  const barGap = 5;
 
   const getY = (val: number) => {
     const ratio = val / maxVal;
     return paddingTop + drawHeight - ratio * drawHeight;
   };
 
+  const buildTopRoundedBarPath = (x: number, y: number, w: number, h: number, r = 2) => {
+    const radius = Math.min(r, w / 2, h);
+    const bottom = y + h;
+    return `M ${x},${bottom} L ${x},${y + radius} Q ${x},${y} ${x + radius},${y} L ${x + w - radius},${y} Q ${x + w},${y} ${x + w},${y + radius} L ${x + w},${bottom} Z`;
+  };
+
   return (
     <div className={styles.chartCard}>
       <div className={styles.chartHeader}>
-        <h3 className={styles.chartTitle}>Sales & Purchase</h3>
-      </div>
-
-      <div className={styles.barChartLegend}>
-        <div className={styles.legendItem}>
-          <span className={`${styles.legendDot} ${styles.legendDotSales}`} />
-          Sales
-        </div>
-        <div className={styles.legendItem}>
-          <span className={`${styles.legendDot} ${styles.legendDotPurchase}`} />
-          Purchase
+        <h3 className={styles.chartTitle}>Last 5 Days Sale &amp; Purchases</h3>
+        <div className={styles.barChartLegend}>
+          <div className={styles.legendItem}>
+            <span className={`${styles.legendDot} ${styles.legendDotPurchase}`} />
+            Purchase
+          </div>
+          <div className={styles.legendItem}>
+            <span className={`${styles.legendDot} ${styles.legendDotSales}`} />
+            Sales
+          </div>
         </div>
       </div>
 
@@ -83,7 +93,7 @@ export default function SalesPurchaseChart({ data, loading }: SalesPurchaseChart
             const yPos = getY(yVal);
             return (
               <g key={yVal}>
-                <text x={paddingLeft - 8} y={yPos + 3} className={styles.yAxisLabel} textAnchor="end">
+                <text x={paddingLeft - 10} y={yPos + 4} className={styles.yAxisLabel} textAnchor="end">
                   {yVal >= 1000 ? `₹${(yVal / 1000).toFixed(0)}K` : `₹${yVal}`}
                 </text>
                 <line
@@ -97,13 +107,22 @@ export default function SalesPurchaseChart({ data, loading }: SalesPurchaseChart
             );
           })}
 
+          {/* Bottom axis baseline */}
+          <line
+            x1={paddingLeft}
+            y1={paddingTop + drawHeight}
+            x2={chartWidth - paddingRight}
+            y2={paddingTop + drawHeight}
+            className={styles.axisBaseLine}
+          />
+
           {/* Bar groups */}
           {data.map((item, i) => {
             const groupCenterX = paddingLeft + (i + 0.5) * barGroupWidth;
-            const salesBarX = groupCenterX - barWidth - barGap / 2;
-            const purchaseBarX = groupCenterX + barGap / 2;
-            const salesBarHeight = (item.sales / maxVal) * drawHeight;
-            const purchaseBarHeight = (item.purchase / maxVal) * drawHeight;
+            const purchaseBarX = groupCenterX - barWidth - barGap / 2;
+            const salesBarX = groupCenterX + barGap / 2;
+            const salesBarHeight = Math.max((item.sales / maxVal) * drawHeight, 2);
+            const purchaseBarHeight = Math.max((item.purchase / maxVal) * drawHeight, 2);
             const isHovered = i === hoverIndex;
 
             return (
@@ -113,34 +132,36 @@ export default function SalesPurchaseChart({ data, loading }: SalesPurchaseChart
                 onMouseLeave={() => setHoverIndex(-1)}
                 className={styles.chartGroup}
               >
-                {/* Sales bar */}
-                <rect
-                  x={salesBarX}
-                  y={paddingTop + drawHeight - salesBarHeight}
-                  width={barWidth}
-                  height={Math.max(salesBarHeight, 2)}
-                  rx={4}
-                  ry={4}
-                  fill={isHovered ? "var(--primary-dark)" : "var(--primary)"}
-                  opacity={isHovered ? 1 : 0.85}
+                {/* Purchase bar */}
+                <path
+                  d={buildTopRoundedBarPath(
+                    purchaseBarX,
+                    paddingTop + drawHeight - purchaseBarHeight,
+                    barWidth,
+                    purchaseBarHeight,
+                    2
+                  )}
+                  fill="#bfd3ff"
+                  opacity={isHovered ? 1 : 0.95}
                 />
 
-                {/* Purchase bar */}
-                <rect
-                  x={purchaseBarX}
-                  y={paddingTop + drawHeight - purchaseBarHeight}
-                  width={barWidth}
-                  height={Math.max(purchaseBarHeight, 2)}
-                  rx={4}
-                  ry={4}
-                  fill={isHovered ? "var(--warning)" : "var(--warning-accent)"}
-                  opacity={isHovered ? 1 : 0.85}
+                {/* Sales bar */}
+                <path
+                  d={buildTopRoundedBarPath(
+                    salesBarX,
+                    paddingTop + drawHeight - salesBarHeight,
+                    barWidth,
+                    salesBarHeight,
+                    2
+                  )}
+                  fill="#2563eb"
+                  opacity={isHovered ? 1 : 0.98}
                 />
 
                 {/* X axis label */}
                 <text
                   x={groupCenterX}
-                  y={chartHeight - 12}
+                  y={chartHeight - 8}
                   className={`${styles.xAxisLabel} ${isHovered ? styles.xAxisLabelActive : ""}`}
                 >
                   {item.date}

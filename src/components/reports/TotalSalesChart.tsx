@@ -112,17 +112,22 @@ export default function TotalSalesChart({
       : "10 Days View";
 
   // Chart dimensions
-  const chartWidth = 580;
-  const chartHeight = 200;
-  const paddingLeft = 50;
+  const chartWidth = 555;
+  const chartHeight = 195;
+  const paddingLeft = 48;
   const paddingRight = 20;
-  const paddingTop = 20;
-  const paddingBottom = 40;
+  const paddingTop = 16;
+  const paddingBottom = 34;
   const drawWidth = chartWidth - paddingLeft - paddingRight;
   const drawHeight = chartHeight - paddingTop - paddingBottom;
 
   const maxVal = Math.max(...chartData.map((d) => d.sales), 1000);
-  const ySteps = [0, Math.round(maxVal * 0.25), Math.round(maxVal * 0.5), Math.round(maxVal * 0.75), maxVal];
+  const ySteps = [
+    Math.round(maxVal * 0.25),
+    Math.round(maxVal * 0.5),
+    Math.round(maxVal * 0.75),
+    maxVal,
+  ];
 
   const getX = (index: number) => {
     if (chartData.length <= 1) return paddingLeft + drawWidth / 2;
@@ -136,63 +141,62 @@ export default function TotalSalesChart({
 
   const isSingleDay = chartData.length === 1;
 
-  // Build bezier path if more than 1 point
+  // Build clean linear polyline path if more than 1 point
   let pathD = "";
   let areaD = "";
   let points: Array<{ x: number; y: number }> = [];
 
   if (!isSingleDay) {
     points = chartData.map((d, i) => ({ x: getX(i), y: getY(d.sales) }));
-    pathD = `M ${points[0].x},${points[0].y}`;
-    for (let i = 1; i < points.length; i++) {
-      const prev = points[i - 1];
-      const curr = points[i];
-      const midX = (prev.x + curr.x) / 2;
-      pathD += ` C ${midX},${prev.y} ${midX},${curr.y} ${curr.x},${curr.y}`;
-    }
+    pathD = points.map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x},${p.y}`).join(" ");
     areaD = `${pathD} L ${points[points.length - 1].x},${paddingTop + drawHeight} L ${points[0].x},${paddingTop + drawHeight} Z`;
   }
 
-  const activeIdx = hoverIndex >= 0 ? hoverIndex : chartData.length - 1;
+  const defaultIdx = Math.floor(chartData.length / 2);
+  const activeIdx = hoverIndex >= 0 ? hoverIndex : defaultIdx;
   const activePoint = chartData[activeIdx];
   const activeX = getX(activeIdx);
   const activeY = getY(activePoint?.sales ?? 0);
+  const showBadgeLeft = !isSingleDay && activeIdx >= chartData.length - 2;
 
   return (
     <div className={styles.chartCard}>
       <div className={styles.chartHeader}>
-        <h3 className={styles.chartTitle}>Total Sales</h3>
+        <h3 className={styles.chartTitle}>Total sales</h3>
         <div className={styles.chartControls}>
+          <span className={styles.selectedDayLegend}>
+            <span className={styles.selectedDayLine} />
+            Selected Day
+          </span>
           <CustomSelect
             options={rangeOptions}
             value={range}
             onChange={handleRangeChange}
-            width="120px"
-            height="34px"
+            width="104px"
+            height="30px"
           />
         </div>
       </div>
 
       <div className={styles.totalSalesSummary}>
         <h2 className={styles.totalSalesValue}>₹ {totalSales.toLocaleString()}</h2>
-        <span className={styles.rangeBadge}>{rangeBadgeText}</span>
         <span className={styles.totalSalesGrowth}>
-          <FiTrendingUp size={12} />
-          +{growth}%
-          <span className={styles.totalSalesPeriod}>{periodLabel}</span>
+          <FiTrendingUp size={11} />
+          {growth}%
         </span>
+        <span className={styles.totalSalesPeriod}>from {periodLabel}</span>
       </div>
 
       <div className={styles.chartContainer}>
         <svg
           viewBox={`0 0 ${chartWidth} ${chartHeight}`}
           className={styles.chartSvg}
-          preserveAspectRatio="none"
+          preserveAspectRatio="xMidYMid meet"
         >
           <defs>
             <linearGradient id="salesAreaGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="#2563eb" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="singleDayBarGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.5" />
@@ -205,7 +209,7 @@ export default function TotalSalesChart({
             const yPos = getY(yVal);
             return (
               <g key={yVal}>
-                <text x={paddingLeft - 8} y={yPos + 3} className={styles.yAxisLabel} textAnchor="end">
+                <text x={paddingLeft - 10} y={yPos + 4} className={styles.yAxisLabel} textAnchor="end">
                   {yVal >= 1000 ? `₹${(yVal / 1000).toFixed(0)}K` : `₹${yVal}`}
                 </text>
                 <line
@@ -218,6 +222,15 @@ export default function TotalSalesChart({
               </g>
             );
           })}
+
+          {/* Bottom axis baseline */}
+          <line
+            x1={paddingLeft}
+            y1={paddingTop + drawHeight}
+            x2={chartWidth - paddingRight}
+            y2={paddingTop + drawHeight}
+            className={styles.axisBaseLine}
+          />
 
           {/* Single Day Design */}
           {isSingleDay && (() => {
@@ -312,30 +325,30 @@ export default function TotalSalesChart({
               <path
                 d={pathD}
                 fill="none"
-                stroke="var(--primary)"
-                strokeWidth="2.5"
+                stroke="#2563eb"
+                strokeWidth="1.75"
                 strokeLinecap="round"
+                strokeLinejoin="round"
               />
 
-              {/* Dashed vertical indicator */}
+              {/* Full-height dashed vertical indicator */}
               {activePoint && (
                 <line
                   x1={activeX}
-                  y1={activeY}
+                  y1={paddingTop}
                   x2={activeX}
                   y2={paddingTop + drawHeight}
-                  stroke="var(--primary)"
-                  strokeDasharray="3 3"
-                  strokeWidth="1.5"
+                  stroke="#1f2937"
+                  strokeDasharray="2.5 2.5"
+                  strokeWidth="1"
                 />
               )}
 
-              {/* Data points */}
+              {/* Data points & X-axis labels */}
               {chartData.map((dp, i) => {
                 const cx = getX(i);
                 const cy = getY(dp.sales);
                 const isActive = i === activeIdx;
-                const dotRadius = chartData.length > 8 ? (isActive ? 4.5 : 3) : (isActive ? 5 : 3.5);
                 const isCompact = chartData.length > 8;
 
                 return (
@@ -345,19 +358,21 @@ export default function TotalSalesChart({
                     onMouseLeave={() => setHoverIndex(-1)}
                     className={styles.chartGroup}
                   >
-                    {/* Hit area */}
-                    <circle cx={cx} cy={cy} r="14" fill="transparent" />
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r={dotRadius}
-                      fill={isActive ? "var(--surface)" : "var(--primary)"}
-                      stroke="var(--primary)"
-                      strokeWidth={isActive ? 3 : 1.5}
-                    />
+                    {/* Invisible hit area */}
+                    <circle cx={cx} cy={cy} r="16" fill="transparent" />
+                    {isActive && (
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={5}
+                        fill="#2563eb"
+                        stroke="#ffffff"
+                        strokeWidth={2}
+                      />
+                    )}
                     <text
                       x={cx}
-                      y={chartHeight - 8}
+                      y={chartHeight - 6}
                       className={`${styles.xAxisLabel} ${isActive ? styles.xAxisLabelActive : ""} ${isCompact ? styles.xAxisLabelCompact : ""}`}
                     >
                       {dp.date}
@@ -365,29 +380,25 @@ export default function TotalSalesChart({
                   </g>
                 );
               })}
-
-              {activePoint && hoverIndex >= 0 && (() => {
-                const labelText = `${activePoint.date}: ₹ ${activePoint.sales.toLocaleString()}`;
-                const tipWidth = Math.max(96, labelText.length * 6 + 18);
-                const tipX = Math.min(Math.max(activeX - tipWidth / 2, 4), chartWidth - tipWidth - 4);
-                const tipY = Math.max(activeY - 32, 4);
-                return (
-                  <g transform={`translate(${tipX}, ${tipY})`}>
-                    <rect width={tipWidth} height={24} rx={6} className={styles.svgTooltipRect} />
-                    <text
-                      x={tipWidth / 2}
-                      y={15}
-                      textAnchor="middle"
-                      className={styles.svgTooltipText}
-                    >
-                      {labelText}
-                    </text>
-                  </g>
-                );
-              })()}
             </>
           )}
         </svg>
+
+        {/* Floating white revenue badge matching Figma */}
+        {!isSingleDay && activePoint && (
+          <div
+            className={`${styles.revenueBadge} ${showBadgeLeft ? styles.revenueBadgeLeft : ""}`}
+            style={{
+              left: `${(activeX / chartWidth) * 100}%`,
+              top: `${(activeY / chartHeight) * 100}%`,
+            }}
+          >
+            <p className={styles.revenueBadgeDate}>{activePoint.date}</p>
+            <p className={styles.revenueBadgeValue}>
+              ₹{Number(activePoint.sales).toLocaleString()} Sales
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

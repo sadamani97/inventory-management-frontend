@@ -198,6 +198,7 @@ export interface CreateProductPayload {
 
 export interface AlertItem {
   id: number | string;
+  title?: string;
   alertType?: string;
   severity?: "Low" | "Medium" | "High" | "Critical";
   message?: string;
@@ -247,6 +248,8 @@ export interface SalesOrderItem {
   soNumber?: string;
   orderNumber?: string;
   customerName?: string;
+  phone?: string;
+  paymentMode?: string;
   totalAmount?: number;
   status?: string;
   createdAt?: string;
@@ -346,6 +349,7 @@ export function normalizeAlertItem(raw: ApiRecord): AlertItem {
 
   return {
     id: getFirstDefinedValue(getNestedValue(raw, "id", "alertId", "_id"), referenceId, `alert-${Date.now()}`) as string | number,
+    title: getTextValue(getNestedValue(raw, "title", "alertType")) || alertType,
     alertType,
     severity: (getTextValue(
       getNestedValue(raw, "severity", "level", "priority", "alertLevel")
@@ -952,6 +956,8 @@ export async function fetchAlertsPaginated(params: {
   search?: string;
   status?: string;
   severity?: string;
+  alertType?: string;
+  date?: string;
 }): Promise<PaginatedResult<AlertItem>> {
   try {
     const response = await api.get("/api/alerts", { params });
