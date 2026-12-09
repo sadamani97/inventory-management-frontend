@@ -194,9 +194,12 @@ export function toDateQueryParam(date: Date): string {
 }
 
 /**
- * Conditional Relative vs. Absolute Timestamp:
- * - If activity occurred TODAY: relative time (e.g., just now, 5 minutes ago, 2 hours ago).
- * - If activity occurred on a PREVIOUS date: exact absolute time/timestamp (e.g., 04:30 PM).
+ * Conditional Relative vs. Absolute Timestamp for table/list rows:
+ * - Today (< 1 min): "Just now"
+ * - Today (< 60 mins): "X mins ago"
+ * - Today (1–2 hours): "X hour(s) ago"
+ * - Today (>= 3 hours): exact event time (e.g., "04:30 PM")
+ * - Another day (previous/next day): date (e.g., "Jun 11, 2026")
  */
 export function formatActivityTimestamp(dateStr?: string | Date, now: Date = new Date()): string {
   if (!dateStr) return EMPTY_CELL;
@@ -206,20 +209,47 @@ export function formatActivityTimestamp(dateStr?: string | Date, now: Date = new
   if (isToday(date, now)) {
     const diffMs = now.getTime() - date.getTime();
     const diffInMinutes = Math.max(0, Math.floor(diffMs / 60000));
-    if (diffInMinutes < 1) return "just now";
+    if (diffInMinutes < 1) return "Just now";
     if (diffInMinutes < 60) {
-      return `${diffInMinutes} minute${diffInMinutes === 1 ? "" : "s"} ago`;
+      return `${diffInMinutes} min${diffInMinutes === 1 ? "" : "s"} ago`;
     }
     const diffInHours = Math.floor(diffInMinutes / 60);
-    return `${diffInHours} hour${diffInHours === 1 ? "" : "s"} ago`;
+    if (diffInHours < 3) {
+      return `${diffInHours} hour${diffInHours === 1 ? "" : "s"} ago`;
+    }
+    return date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
   }
 
-  // Previous date: format as absolute 12-hour timestamp (e.g. 04:30 PM)
-  return date.toLocaleTimeString("en-US", {
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+/**
+ * Full date + time formatter for detail modals/views (e.g., "11 Jun 2026, 09:15 AM").
+ */
+export function formatDateTime(dateStr?: string | Date): string {
+  if (!dateStr) return EMPTY_CELL;
+  const date = dateStr instanceof Date ? dateStr : new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return EMPTY_CELL;
+
+  const datePart = date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+  const timePart = date.toLocaleTimeString("en-US", {
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
   });
+  return `${datePart}, ${timePart}`;
 }
 
 export function resolveDisplayText(value: unknown): string {

@@ -138,28 +138,28 @@ export default function SalesOrdersPage() {
             title="Total Sales Orders"
             value={stats?.totalSalesOrders?.toLocaleString() || "0"}
             subtitle="Orders Placed"
-            icon={ASSETS.ICONS.TPO.src}
+            icon={ASSETS.ICONS.SALES_TOTAL_ORDERS.src}
             tone="blue"
           />
           <MetricCard
             title="Total Order Value"
             value={stats?.totalOrderValueFormatted || "₹0"}
             subtitle="Revenue Generated"
-            icon={ASSETS.IMAGES.REPORT_TODAYS_REVENUE.src}
+            icon={ASSETS.ICONS.SALES_TOTAL_VALUE.src}
             tone="green"
           />
           <MetricCard
             title="Average Order Value"
             value={stats?.averageOrderValueFormatted || "₹0"}
             subtitle="Avg Spend/Customer"
-            icon={ASSETS.IMAGES.REPORT_INVENTORY_VALUE.src}
+            icon={ASSETS.ICONS.SALES_AVG_VALUE.src}
             tone="purple"
           />
           <MetricCard
             title="Active Buyers"
             value={stats?.activeBuyers?.toLocaleString() || "0"}
             subtitle="Unique Customers"
-            icon={ASSETS.ICONS.ORDER_PAGE.src}
+            icon={ASSETS.ICONS.SALES_ACTIVE_BUYERS.src}
             tone="amber"
           />
         </div>

@@ -2,7 +2,8 @@ import React from "react";
 import { FiX, FiBell } from "react-icons/fi";
 import styles from "./AlertDetailsModal.module.css";
 import { AlertItem } from "@/lib/dashboardApi";
-import { formatAlertType, formatRefId, formatTimeLabel } from "./AlertsTable";
+import { formatDateTime } from "@/lib/activityHelpers";
+import { formatAlertType, formatRefId } from "./AlertsTable";
 
 export interface AlertDetailsModalProps {
   isOpen: boolean;
@@ -20,14 +21,7 @@ export default function AlertDetailsModal({
   const typeName = formatAlertType(alert.alertType, alert.type);
   const refId = formatRefId(alert);
   const severity = alert.severity || "Medium";
-  const exactTime = formatTimeLabel(alert.createdAt);
-  const exactDate = alert.createdAt
-    ? new Date(alert.createdAt).toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      })
-    : "—";
+  const exactTime = formatDateTime(alert.createdAt);
 
   const getSeverityClass = (sev: string) => {
     const s = sev.toLowerCase();
@@ -84,13 +78,8 @@ export default function AlertDetailsModal({
           </div>
 
           <div className={styles.detailItem}>
-            <span className={styles.label}>Created Time</span>
+            <span className={styles.label}>Created Date &amp; Time</span>
             <span className={styles.value}>{exactTime}</span>
-          </div>
-
-          <div className={styles.detailItem}>
-            <span className={styles.label}>Created Date</span>
-            <span className={styles.value}>{exactDate}</span>
           </div>
 
           <div className={styles.detailItemFull}>

@@ -1,26 +1,22 @@
-import React from "react";
-import { FiX, FiUpload } from "react-icons/fi";
+import React, { useState } from "react";
+import { FiX, FiDownload, FiXCircle } from "react-icons/fi";
 import styles from "./ViewPOModal.module.css";
 import { PurchaseOrderItem } from "@/lib/dashboardApi";
+import { formatDateTime } from "@/lib/activityHelpers";
 
 interface ViewPOModalProps {
   isOpen: boolean;
   onClose: () => void;
   order: PurchaseOrderItem | null;
+  onCancelOrder?: (order: PurchaseOrderItem) => void;
 }
 
-export default function ViewPOModal({ isOpen, onClose, order }: ViewPOModalProps) {
+export default function ViewPOModal({ isOpen, onClose, order, onCancelOrder }: ViewPOModalProps) {
+  const [confirmCancel, setConfirmCancel] = useState(false);
+
   if (!isOpen || !order) return null;
 
-  const orderTime = order.createdAt
-    ? new Date(order.createdAt).toLocaleDateString("en-US", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : "N/A";
+  const orderTime = order.createdAt ? formatDateTime(order.createdAt) : "N/A";
 
   const invoiceNum = order.poNumber?.replace("PO", "INV") || "N/A";
   const vendorName = order.vendor?.vendorName || order.vendor?.companyName || order.vendorName || "Unknown Vendor";
@@ -153,14 +149,59 @@ export default function ViewPOModal({ isOpen, onClose, order }: ViewPOModalProps
         </div>
 
         <div className={styles.footer}>
-          <button type="button" className={styles.btnOutline}>
-            Download
-          </button>
-          <button type="button" className={styles.btnPrimary}>
-            <FiUpload className={styles.btnIcon} /> Export
+          {order.status !== "Cancelled" && order.status !== "Delivered" ? (
+            <button
+              type="button"
+              className={styles.btnCancelOrder}
+              onClick={() => setConfirmCancel(true)}
+            >
+              <FiXCircle className={styles.btnIcon} /> Cancel
+            </button>
+          ) : (
+            <span />
+          )}
+          <button
+            type="button"
+            className={styles.btnOutline}
+            onClick={() => window.print()}
+          >
+            <FiDownload className={styles.btnIcon} /> Download as PDF
           </button>
         </div>
       </div>
+
+      {confirmCancel && (
+        <div className={styles.confirmOverlay} onClick={() => setConfirmCancel(false)}>
+          <div className={styles.confirmCard} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.confirmIcon}>
+              <FiXCircle size={26} color="#2563eb" />
+            </div>
+            <p className={styles.confirmText}>
+              Are you sure you want to cancel {order.poNumber || "this order"} ?
+            </p>
+            <div className={styles.confirmActions}>
+              <button
+                type="button"
+                className={styles.keepBtn}
+                onClick={() => setConfirmCancel(false)}
+              >
+                Keep Order
+              </button>
+              <button
+                type="button"
+                className={styles.cancelConfirmBtn}
+                onClick={() => {
+                  setConfirmCancel(false);
+                  if (onCancelOrder) onCancelOrder(order);
+                  onClose();
+                }}
+              >
+                Cancel Order
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

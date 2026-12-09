@@ -79,6 +79,12 @@ export default function CustomDatePicker({
     if (formatLabel) {
       return formatLabel(date);
     }
+    if (variant === "blue") {
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = MONTH_SHORT_NAMES[date.getMonth()];
+      const year = date.getFullYear();
+      return `${day} ${month} ${year}`;
+    }
     const month = MONTH_FULL_NAMES[date.getMonth()];
     const day = date.getDate();
     const year = date.getFullYear();
@@ -158,7 +164,7 @@ export default function CustomDatePicker({
       </button>
 
       {isOpen && (
-        <div className={styles.popover}>
+        <div className={`${styles.popover} ${variant === "blue" ? styles.popoverLeft : ""}`.trim()}>
           <div className={styles.header}>
             <button
               type="button"

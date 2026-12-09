@@ -20,6 +20,7 @@ import Pagination from "@/components/ui/Pagination";
 import ExportDialog from "@/components/ui/ExportDialog";
 import MetricCard from "@/components/common/MetricCard";
 import { ASSETS } from "@/constants/assets";
+import { formatActivityTimestamp } from "@/lib/activityHelpers";
 
 export default function PurchaseOrdersPage() {
   const [orders, setOrders] = useState<PurchaseOrderItem[]>([]);
@@ -38,6 +39,7 @@ export default function PurchaseOrdersPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [queuePriorityFilter, setQueuePriorityFilter] = useState("All Priority");
+  const [activityFilter, setActivityFilter] = useState("All Activity");
   const [isExportOpen, setIsExportOpen] = useState(false);
 
   useEffect(() => {
@@ -213,9 +215,18 @@ export default function PurchaseOrdersPage() {
           <div className={styles?.card}>
             <div className={styles?.cardHeader}>
               <h2 className={styles?.cardTitle}>Recent Activity</h2>
-              <select className={styles?.dropdownSelect}>
-                <option>All Activity</option>
-              </select>
+              <CustomSelect
+                options={[
+                  { label: "All Activity", value: "All Activity" },
+                  { label: "PO Created", value: "PO Created" },
+                  { label: "Delivery Received", value: "Delivery Received" },
+                  { label: "PO Cancelled", value: "PO Cancelled" },
+                ]}
+                value={activityFilter}
+                onChange={(val) => setActivityFilter(val as string)}
+                width="140px"
+                height="32px"
+              />
             </div>
             <table className={styles?.dataTable}>
               <thead>
@@ -228,12 +239,18 @@ export default function PurchaseOrdersPage() {
               </thead>
               <tbody>
                 {activities?.length > 0 ? (
-                  activities?.map((act, i) => (
+                  activities
+                    ?.filter((act) =>
+                      activityFilter === "All Activity"
+                        ? true
+                        : (act?.activity || "PO Created").toLowerCase().includes(activityFilter.toLowerCase())
+                    )
+                    .map((act, i) => (
                     <tr key={act?.id || i}>
                       <td>{act?.activity || "PO Created"}</td>
                       <td>{act?.sku || `PO-102${i}`}</td>
                       <td>{`Update regarding ${act?.product || "order"}`}</td>
-                      <td>{act?.time || "5 min ago"}</td>
+                      <td>{formatActivityTimestamp(act?.createdAt || act?.time)}</td>
                     </tr>
                   ))
                 ) : (
@@ -287,7 +304,13 @@ export default function PurchaseOrdersPage() {
                           {priority?.label}
                         </td>
                         <td>
-                          <button className={styles?.actionBtn}>+ PO</button>
+                          <button
+                            type="button"
+                            className={styles?.actionBtn}
+                            onClick={() => setIsModalOpen(true)}
+                          >
+                            + PO
+                          </button>
                         </td>
                       </tr>
                     );
@@ -331,23 +354,25 @@ export default function PurchaseOrdersPage() {
               <button className={styles?.btnExport} onClick={() => setIsExportOpen(true)}>
                 <FiDownload /> Export
               </button>
-              <select
-                className={styles?.dropdownSelect}
+              <CustomSelect
+                options={[
+                  { label: "All Status", value: "All Status" },
+                  { label: "Pending", value: "Pending" },
+                  { label: "Approved", value: "Approved" },
+                  { label: "Shipped", value: "Shipped" },
+                  { label: "Delivered", value: "Delivered" },
+                  { label: "Cancelled", value: "Cancelled" },
+                  { label: "Delayed", value: "Delayed" },
+                  { label: "Draft", value: "Draft" },
+                ]}
                 value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e?.target?.value);
+                onChange={(val) => {
+                  setStatusFilter(val);
                   setCurrentPage(1);
                 }}
-              >
-                <option>All Status</option>
-                <option>Pending</option>
-                <option>Approved</option>
-                <option>Shipped</option>
-                <option>Delivered</option>
-                <option>Cancelled</option>
-                <option>Delayed</option>
-                <option>Draft</option>
-              </select>
+                width="140px"
+                height="36px"
+              />
             </div>
           </div>
 

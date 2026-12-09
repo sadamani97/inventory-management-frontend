@@ -8,7 +8,7 @@ import CustomSelect, { CustomSelectOption } from "@/components/ui/CustomSelect";
 import { fetchProductsPaginated, fetchProductsList, ProductItem } from "@/lib/dashboardApi";
 import { ASSETS } from "@/constants/assets";
 import styles from "@/styles/pages/products.module.css";
-import { FiSearch, FiUpload, FiPlus } from "react-icons/fi";
+import { FiSearch, FiUpload, FiPlus, FiMoreVertical } from "react-icons/fi";
 import Pagination from "@/components/ui/Pagination";
 import ExportDialog from "@/components/ui/ExportDialog";
 
@@ -29,10 +29,12 @@ export default function ProductsPage() {
   const [allProductsForExport, setAllProductsForExport] = useState<ProductItem[]>([]);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All Category");
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [activeMenuId, setActiveMenuId] = useState<string | number | null>(null);
 
   useEffect(() => {
     fetchProductsList().then((data) => setAllProductsForExport(data || []));
@@ -65,7 +67,7 @@ export default function ProductsPage() {
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [currentPage, pageSize, search, categoryFilter]);
+  }, [currentPage, pageSize, search, categoryFilter, selectedDate]);
 
   const handleSearchChange = (val: string) => {
     setSearch(val);
@@ -92,7 +94,7 @@ export default function ProductsPage() {
             {loading && <span className={styles.loadingSpinner} title="Loading products from backend..." />}
           </div>
           <div className={styles.actionsRight}>
-            <button className={styles.exportBtn} onClick={() => setIsExportOpen(true)}>
+            <button type="button" className={styles.exportBtn} onClick={() => setIsExportOpen(true)}>
               <FiUpload /> Export
             </button>
             <Link href="/products/add" className={styles.newProductBtn}>
@@ -116,7 +118,19 @@ export default function ProductsPage() {
                 <FiSearch className={styles.searchIcon} />
               </div>
 
-              <CustomDatePicker variant="blue" icon="chevron" />
+              <CustomDatePicker
+                variant="blue"
+                icon="chevron"
+                value={selectedDate}
+                onChange={setSelectedDate}
+                formatLabel={(d) => {
+                  const end = new Date(d);
+                  end.setDate(end.getDate() + 6);
+                  const fmt = (dt: Date) =>
+                    `${dt.getDate()} ${dt.toLocaleDateString("en-US", { month: "short" })}`;
+                  return `${fmt(d)} - ${fmt(end)} ${end.getFullYear()}`;
+                }}
+              />
             </div>
 
             <CustomSelect
@@ -135,7 +149,8 @@ export default function ProductsPage() {
                   <th>SKU</th>
                   <th>Category</th>
                   <th>Price</th>
-                  <th>Last Updated</th>
+                  <th>Status</th>
+                  <th className={styles.actionHeader} />
                 </tr>
               </thead>
               <tbody>
@@ -159,17 +174,19 @@ export default function ProductsPage() {
                   ))
                 ) : products.length > 0 ? (
                   products.map((p: ProductItem, idx: number) => {
+                    const rowId = p.id || idx;
                     const name = p.productName || "Product";
                     const vendor = p.vendor?.vendorName || p.vendor?.name || "No Vendor";
                     const sku = p.sku || `SKU-${idx + 1}`;
                     const category = p.category?.categoryName || "General";
                     const price = p.sellingPrice || 0;
                     const imageUrl = p.imageUrl || ASSETS.IMAGES.DASHBOARD_PRODUCT.src;
+                    const isInactive = p.status === "Inactive" || p.status === "Archived" || p.status === "Out of Stock";
 
                     return (
                       <tr
-                        key={p.id || idx}
-                        onClick={() => p.id && router.push(`/products/add?id=${p.id}`)}
+                        key={rowId}
+                        onClick={() => p.id && router.push(`/products/add?id=${p.id}&mode=view`)}
                         className={styles.clickableRow}
                       >
                         <td>
@@ -200,16 +217,50 @@ export default function ProductsPage() {
                           <span className={styles.priceText}>₹{Number(price).toLocaleString()}</span>
                         </td>
                         <td>
-                          <span className={styles.timeText}>
-                            {p.updatedAt ? "Updated recently" : "4 hrs ago"}
+                          <span className={isInactive ? styles.statusInactive : styles.statusActive}>
+                            {isInactive ? "In active" : "Active"}
                           </span>
+                        </td>
+                        <td className={styles.actionCell} onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            className={styles.moreBtn}
+                            onClick={() => setActiveMenuId(activeMenuId === rowId ? null : rowId)}
+                            aria-label="Product actions"
+                          >
+                            <FiMoreVertical size={16} />
+                          </button>
+                          {activeMenuId === rowId && (
+                            <div className={styles.actionMenu}>
+                              <button
+                                type="button"
+                                className={styles.actionMenuItem}
+                                onClick={() => {
+                                  setActiveMenuId(null);
+                                  if (p.id) router.push(`/products/add?id=${p.id}&mode=view`);
+                                }}
+                              >
+                                View Product
+                              </button>
+                              <button
+                                type="button"
+                                className={styles.actionMenuItem}
+                                onClick={() => {
+                                  setActiveMenuId(null);
+                                  if (p.id) router.push(`/products/add?id=${p.id}`);
+                                }}
+                              >
+                                Edit Product
+                              </button>
+                            </div>
+                          )}
                         </td>
                       </tr>
                     );
                   })
                 ) : (
                   <tr>
-                    <td colSpan={5} className={styles.emptyCell}>
+                    <td colSpan={6} className={styles.emptyCell}>
                       <p className={styles.emptyTitle}>
                         No products stored in database.
                       </p>

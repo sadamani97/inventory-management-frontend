@@ -16,6 +16,7 @@ import CustomSelect from "@/components/ui/CustomSelect";
 import Pagination from "@/components/ui/Pagination";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import ExportDialog from "@/components/ui/ExportDialog";
+import { formatActivityTimestamp } from "@/lib/activityHelpers";
 import {
   fetchVendorsList,
   fetchVendorsPaginated,
@@ -519,30 +520,30 @@ export default function VendorsPage() {
           <MetricCard
             title="Total Vendors"
             value={stats.totalVendors || vendors.length}
-            subtitle="All vendor accounts"
-            icon={ASSETS.LOGOS.PRIMARY.src}
+            icon={ASSETS.ICONS.VENDOR_PEOPLE.src}
             tone="blue"
+            iconVariant="padded"
           />
           <MetricCard
             title="Active Vendors"
             value={stats.activeVendors || vendors.filter((v) => v.status === "active" || !v.status).length}
-            subtitle="Currently active"
-            icon={ASSETS.ICONS.ACTIVE_STOCK.src}
+            icon={ASSETS.ICONS.VENDOR_PEOPLE.src}
             tone="green"
+            iconVariant="padded"
           />
           <MetricCard
-            title="New Vendors (This Month)"
+            title="New Vendors"
             value={stats.newVendors || 0}
-            subtitle="Added this month"
-            icon={ASSETS.ICONS.COMPLETE_ORDER.src}
-            tone="purple"
+            icon={ASSETS.ICONS.VENDOR_PEOPLE_ADD.src}
+            tone="amber"
+            iconVariant="padded"
           />
           <MetricCard
-            title="Active Purchase Orders"
+            title="Active Purchase order"
             value={stats.activePurchaseOrders || 0}
-            subtitle="In-progress orders"
-            icon={ASSETS.ICONS.ORDER_PAGE.src}
-            tone="amber"
+            icon={ASSETS.ICONS.VENDOR_ACTIVE_PO.src}
+            tone="dark"
+            iconVariant="padded"
           />
         </div>
 
@@ -657,9 +658,9 @@ export default function VendorsPage() {
                     return (
                       <tr
                         key={rowKey}
-                        onClick={() => router.push(`/vendors/${v.vendorId || v.id}`)}
+                        onClick={() => openEditModal(v)}
                         className={styles.clickableRow}
-                        title="Click to view vendor details"
+                        title="Click to view/edit vendor details"
                       >
                         <td onClick={(e) => {
                           const vendorId = v.vendorId || v.id;
@@ -701,7 +702,7 @@ export default function VendorsPage() {
                         </td>
                         <td>
                           <span className={styles.lastDeliveryCell}>
-                            {formatTimeAgo(v.createdAt)}
+                            {formatActivityTimestamp(v.createdAt)}
                           </span>
                         </td>
                         <td className={styles.actionCell}>

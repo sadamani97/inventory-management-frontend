@@ -45,6 +45,13 @@ export const ASSETS = {
     COMPLETE_ORDER: { src: "/images/complete Order.png", alt: "Completed", width: 30, height: 30 },
     CANCEL_ORDER: { src: "/images/cancelorder.png", alt: "Cancelled", width: 30, height: 30 },
     ORDER_PAGE: { src: "/images/order page logo.png", alt: "Order Page Logo", width: 40, height: 40 },
+    VENDOR_PEOPLE: { src: "/icons/vendor-people.svg", alt: "Vendors", width: 14, height: 14 },
+    VENDOR_PEOPLE_ADD: { src: "/icons/vendor-people-add.svg", alt: "New Vendors", width: 14, height: 14 },
+    VENDOR_ACTIVE_PO: { src: "/icons/vendor-active-po.svg", alt: "Active Purchase Order", width: 14, height: 14 },
+    SALES_TOTAL_ORDERS: { src: "/icons/sales-total-orders.png", alt: "Total Sales Orders", width: 30, height: 30 },
+    SALES_TOTAL_VALUE: { src: "/icons/sales-total-value.png", alt: "Total Order Value", width: 30, height: 30 },
+    SALES_AVG_VALUE: { src: "/icons/sales-avg-value.png", alt: "Average Order Value", width: 30, height: 30 },
+    SALES_ACTIVE_BUYERS: { src: "/icons/sales-active-buyers.png", alt: "Active Buyers", width: 30, height: 30 },
   },
 } as const;
 

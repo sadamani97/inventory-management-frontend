@@ -22,13 +22,16 @@ import api from "@/lib/api";
 import styles from "@/styles/pages/addProduct.module.css";
 import { FiChevronLeft, FiImage, FiPlus, FiX, FiPackage, FiEdit } from "react-icons/fi";
 import { showSuccessToast } from "@/components/ui/CustomToast";
+import { formatDateTime } from "@/lib/activityHelpers";
 
 export default function AddProductPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const editId = router.query.id ? String(router.query.id) : "";
-  const isEditMode = Boolean(editId);
+  const isViewMode = router.query.mode === "view";
+  const isEditMode = Boolean(editId) && !isViewMode;
+  const isReadOnly = isViewMode;
 
   // Form State matching backend Product model attributes
   const [productName, setProductName] = useState("");
@@ -277,7 +280,9 @@ export default function AddProductPage() {
           </Link>
           <div className={styles.headerCopy}>
             <span className={styles.backSubtitle}>Back to product list</span>
-            <h1 className={styles.pageTitle}>{isEditMode ? "Edit Product" : "Add Product"}</h1>
+            <h1 className={styles.pageTitle}>
+              {isViewMode ? "View Product in detail" : isEditMode ? "Edit Product" : "Add Product"}
+            </h1>
           </div>
         </div>
 
@@ -286,7 +291,7 @@ export default function AddProductPage() {
 
         <form onSubmit={handleSubmit} className={styles.formGrid}>
           <div className={styles.leftColumn}>
-            <div className={`${styles.card} ${styles.highlightCard}`}>
+            <div className={styles.card}>
               <h3 className={styles.cardTitle}>Basic information</h3>
               <div className={styles.inputGrid2}>
                 <div className={styles.fieldGroup}>
@@ -299,6 +304,7 @@ export default function AddProductPage() {
                     onChange={(e) => setProductName(e.target.value)}
                     placeholder="Enter product name"
                     required
+                    disabled={isReadOnly}
                     className={styles.inputControl}
                   />
                 </div>
@@ -318,7 +324,7 @@ export default function AddProductPage() {
                         : []),
                     ]}
                     value={vendorId}
-                    onChange={setVendorId}
+                    onChange={(v) => !isReadOnly && setVendorId(v)}
                     placeholder="Select Vendor Name"
                     width="100%"
                     height="42px"
@@ -335,9 +341,9 @@ export default function AddProductPage() {
                       value: String(c.categoryId || c.id || ""),
                     }))}
                     value={categoryId}
-                    onChange={setCategoryId}
+                    onChange={(v) => !isReadOnly && setCategoryId(v)}
                     placeholder="Select Category"
-                    onAddNew={handleAddNewCategory}
+                    onAddNew={!isReadOnly ? handleAddNewCategory : undefined}
                     addNewButtonText="+ Add new category"
                     addNewPlaceholder="Enter new category"
                     width="100%"
@@ -356,6 +362,7 @@ export default function AddProductPage() {
                     onChange={(e) => setBrandName(e.target.value)}
                     placeholder="Enter brand name"
                     required
+                    disabled={isReadOnly}
                     className={styles.inputControl}
                   />
                   <datalist id="brandOptions">
@@ -378,6 +385,7 @@ export default function AddProductPage() {
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
                     placeholder="0"
+                    disabled={isReadOnly}
                     className={styles.inputControl}
                   />
                 </div>
@@ -392,6 +400,7 @@ export default function AddProductPage() {
                     onChange={(e) => setSku(e.target.value)}
                     placeholder="Enter SKU e.g. PROD-001"
                     required
+                    disabled={isReadOnly}
                     className={styles.inputControl}
                   />
                 </div>
@@ -410,6 +419,7 @@ export default function AddProductPage() {
                     value={purchaseRate}
                     onChange={(e) => setPurchaseRate(e.target.value)}
                     placeholder="0.00"
+                    disabled={isReadOnly}
                     className={styles.inputControl}
                   />
                 </div>
@@ -423,6 +433,7 @@ export default function AddProductPage() {
                     value={sellingPrice}
                     onChange={(e) => setSellingPrice(e.target.value)}
                     placeholder="0.00"
+                    disabled={isReadOnly}
                     className={styles.inputControl}
                   />
                 </div>
@@ -494,16 +505,33 @@ export default function AddProductPage() {
             </div>
 
             <div className={styles.actionsRow}>
-              <Link href="/products" className={styles.discardBtn}>
-                Discard
-              </Link>
-              <button
-                type="submit"
-                disabled={submitting}
-                className={styles.submitBtn}
-              >
-                {submitting ? "Saving..." : isEditMode ? "Save Changes" : "Add Product"}
-              </button>
+              {isViewMode ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/products/add?id=${editId}`)}
+                    className={styles.discardBtn}
+                  >
+                    Edit
+                  </button>
+                  <Link href="/products" className={styles.submitBtn}>
+                    Close
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/products" className={styles.discardBtn}>
+                    Discard
+                  </Link>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className={styles.submitBtn}
+                  >
+                    {submitting ? "Saving..." : isEditMode ? "Save Changes" : "Add Product"}
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </form>

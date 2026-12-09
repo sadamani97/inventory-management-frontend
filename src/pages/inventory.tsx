@@ -58,6 +58,7 @@ export default function InventoryPage() {
   const [daysFilter, setDaysFilter] = useState("Last 10 days");
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All Category");
+  const [logDate, setLogDate] = useState<Date>(new Date());
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
@@ -678,7 +679,15 @@ export default function InventoryPage() {
                 <FiSearch className={styles.searchIcon} />
               </div>
 
-              <CustomDatePicker variant="blue" icon="chevron" />
+              <CustomDatePicker
+                variant="blue"
+                icon="chevron"
+                value={logDate}
+                onChange={(d) => {
+                  setLogDate(d);
+                  setCurrentPage(1);
+                }}
+              />
             </div>
 
             <CustomSelect
@@ -761,11 +770,9 @@ export default function InventoryPage() {
                     return (
                       <tr
                         key={p.id || idx}
-                        onClick={() =>
-                          p.id && router.push(`/products/add?id=${p.id}`)
-                        }
+                        onClick={() => p.id && router.push(`/products/add?id=${p.id}&mode=view`)}
                         className={styles.clickableRow}
-                        title="Click to view/edit product details"
+                        title="Click to view product details"
                       >
                         <td>
                           <div className={styles.productCell}>
@@ -830,11 +837,21 @@ export default function InventoryPage() {
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setActiveActionMenuId(null);
-                                  if (p.id)
-                                    router.push(`/products/add?id=${p.id}`);
+                                  if (p.id) router.push(`/products/add?id=${p.id}&mode=view`);
                                 }}
                               >
                                 View
+                              </button>
+                              <button
+                                type="button"
+                                className={styles.popoverItem}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setActiveActionMenuId(null);
+                                  if (p.id) router.push(`/products/add?id=${p.id}`);
+                                }}
+                              >
+                                Edit
                               </button>
                               <button
                                 type="button"

@@ -241,6 +241,77 @@
   font-size: 12.5px;
 }
 
+.statusActive {
+  color: #16a34a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.statusInactive {
+  color: #ef4444;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.actionHeader {
+  width: 48px;
+}
+
+.actionCell {
+  position: relative;
+  text-align: right;
+  width: 48px;
+}
+
+.moreBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #1f2937;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.moreBtn:hover {
+  background: #f1f5f9;
+}
+
+.actionMenu {
+  position: absolute;
+  right: 12px;
+  top: 44px;
+  min-width: 140px;
+  background: #ffffff;
+  border: 1px solid rgba(31, 41, 55, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  padding: 4px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+}
+
+.actionMenuItem {
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1f2937;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.actionMenuItem:hover {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
 .paginationRow {
   display: flex;
   align-items: center;

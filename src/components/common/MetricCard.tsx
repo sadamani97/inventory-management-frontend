@@ -1,7 +1,7 @@
 import Image from "next/image";
 import styles from "./MetricCard.module.css";
 
-export type MetricCardTone = "blue" | "green" | "purple" | "red" | "amber" | "indigo" | "orange" | "teal";
+export type MetricCardTone = "blue" | "green" | "purple" | "red" | "amber" | "indigo" | "orange" | "teal" | "dark";
 
 interface MetricCardProps {
   title: string;

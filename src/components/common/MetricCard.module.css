@@ -71,12 +71,13 @@
 .teal { background: #f0fdfa; }
 
 .solidBlue { background: #2563eb; }
-.solidGreen { background: #047857; }
+.solidGreen { background: #16a34a; }
 .solidPurple { background: #7c2d92; }
 .solidTeal { background: #0f766e; }
 .solidRed { background: #dc2626; }
-.solidAmber { background: #d97706; }
+.solidAmber { background: #f59e0b; }
 .solidIndigo { background: #4338ca; }
+.solidDark { background: #1f2937; }
 
 .valueRow {
   display: flex;

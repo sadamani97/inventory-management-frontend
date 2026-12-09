@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import styles from "@/styles/pages/alerts.module.css";
 import Pagination from "@/components/ui/Pagination";
 import { AlertItem } from "@/lib/dashboardApi";
+import { formatActivityTimestamp } from "@/lib/activityHelpers";
 import { FiSearch, FiChevronDown, FiChevronUp, FiMoreVertical } from "react-icons/fi";
 
 export interface AlertsTableProps {
@@ -77,15 +78,7 @@ export function formatRefId(item: AlertItem): string {
 }
 
 export function formatTimeLabel(value?: string): string {
-  if (!value) return "—";
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return value;
-
-  return parsed.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
+  return formatActivityTimestamp(value);
 }
 
 export default function AlertsTable({
