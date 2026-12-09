@@ -269,8 +269,8 @@
   padding: 10px 18px;
   border-radius: 8px;
   border: none;
-  background: #2563eb;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--text-inverse);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -279,7 +279,7 @@
 .confirmOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--backdrop);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -288,10 +288,10 @@
 
 .confirmCard {
   width: 350px;
-  background: #ffffff;
+  background: var(--surface);
   border-radius: 14px;
   padding: 28px 24px 24px;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -303,7 +303,7 @@
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: #eff6ff;
+  background: var(--primary-light);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -313,7 +313,7 @@
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--neutral-dark);
   line-height: 1.4;
 }
 
@@ -328,9 +328,9 @@
   flex: 1;
   height: 38px;
   border-radius: 8px;
-  border: 1px solid rgba(31, 41, 55, 0.14);
-  background: #ffffff;
-  color: #2563eb;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -340,9 +340,9 @@
   flex: 1;
   height: 38px;
   border-radius: 8px;
-  border: 1px solid rgba(31, 41, 55, 0.14);
-  background: #ffffff;
-  color: #ef4444;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--danger-accent);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;

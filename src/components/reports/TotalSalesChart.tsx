@@ -195,13 +195,16 @@ export default function TotalSalesChart({
         >
           <defs>
             <linearGradient id="salesAreaGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#2563eb" stopOpacity="0.24" />
-              <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="singleDayBarGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.5" />
               <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.1" />
             </linearGradient>
+            <filter id="revenueBadgeShadow" x="-15%" y="-15%" width="130%" height="145%">
+              <feDropShadow dx="0" dy="4" stdDeviation="3" floodColor="var(--text)" floodOpacity="0.15" />
+            </filter>
           </defs>
 
           {/* Grid lines + Y axis labels */}
@@ -325,7 +328,7 @@ export default function TotalSalesChart({
               <path
                 d={pathD}
                 fill="none"
-                stroke="#2563eb"
+                stroke="var(--primary)"
                 strokeWidth="1.75"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -338,7 +341,7 @@ export default function TotalSalesChart({
                   y1={paddingTop}
                   x2={activeX}
                   y2={paddingTop + drawHeight}
-                  stroke="#1f2937"
+                  stroke="var(--neutral-dark)"
                   strokeDasharray="2.5 2.5"
                   strokeWidth="1"
                 />
@@ -365,8 +368,8 @@ export default function TotalSalesChart({
                         cx={cx}
                         cy={cy}
                         r={5}
-                        fill="#2563eb"
-                        stroke="#ffffff"
+                        fill="var(--primary)"
+                        stroke="var(--surface)"
                         strokeWidth={2}
                       />
                     )}
@@ -380,25 +383,35 @@ export default function TotalSalesChart({
                   </g>
                 );
               })}
+
+              {/* Floating white revenue badge rendered in SVG (no inline styles) */}
+              {activePoint && (() => {
+                const dateLabel = String(activePoint?.date ?? "");
+                const salesLabel = `₹${Number(activePoint?.sales ?? 0).toLocaleString()} Sales`;
+                const badgeW = Math.max(114, Math.max(dateLabel.length, salesLabel.length) * 6.2 + 16);
+                const badgeH = 34;
+                const badgeX = showBadgeLeft
+                  ? Math.max(4, activeX - badgeW - 10)
+                  : Math.min(chartWidth - badgeW - 4, activeX + 10);
+                const badgeY = Math.min(
+                  Math.max(4, activeY - badgeH / 2),
+                  paddingTop + drawHeight - badgeH - 4
+                );
+                return (
+                  <g transform={`translate(${badgeX}, ${badgeY})`} filter="url(#revenueBadgeShadow)">
+                    <rect width={badgeW} height={badgeH} rx={4} className={styles.svgRevenueBadgeRect} />
+                    <text x={8} y={13} className={styles.svgRevenueBadgeDate}>
+                      {dateLabel}
+                    </text>
+                    <text x={8} y={26} className={styles.svgRevenueBadgeValue}>
+                      {salesLabel}
+                    </text>
+                  </g>
+                );
+              })()}
             </>
           )}
         </svg>
-
-        {/* Floating white revenue badge matching Figma */}
-        {!isSingleDay && activePoint && (
-          <div
-            className={`${styles.revenueBadge} ${showBadgeLeft ? styles.revenueBadgeLeft : ""}`}
-            style={{
-              left: `${(activeX / chartWidth) * 100}%`,
-              top: `${(activeY / chartHeight) * 100}%`,
-            }}
-          >
-            <p className={styles.revenueBadgeDate}>{activePoint.date}</p>
-            <p className={styles.revenueBadgeValue}>
-              ₹{Number(activePoint.sales).toLocaleString()} Sales
-            </p>
-          </div>
-        )}
       </div>
     </div>
   );

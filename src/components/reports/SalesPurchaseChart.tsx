@@ -141,7 +141,7 @@ export default function SalesPurchaseChart({ data, loading }: SalesPurchaseChart
                     purchaseBarHeight,
                     2
                   )}
-                  fill="#bfd3ff"
+                  fill="var(--bar-purchase)"
                   opacity={isHovered ? 1 : 0.95}
                 />
 
@@ -154,7 +154,7 @@ export default function SalesPurchaseChart({ data, loading }: SalesPurchaseChart
                     salesBarHeight,
                     2
                   )}
-                  fill="#2563eb"
+                  fill="var(--primary)"
                   opacity={isHovered ? 1 : 0.98}
                 />
 

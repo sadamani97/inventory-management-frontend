@@ -76,6 +76,48 @@ export default function PurchaseOrdersPage() {
     loadInitialData();
   }, [loadInitialData]);
 
+  useEffect(() => {
+    let isMounted = true;
+    fetchRecentActivities()
+      .then((activityData) => {
+        if (!isMounted) return;
+        const list = activityData ?? [];
+        const filtered =
+          activityFilter === "All Activity"
+            ? list
+            : list.filter((act) =>
+                (act?.activity || "PO Created")
+                  .toLowerCase()
+                  .includes(activityFilter.toLowerCase())
+              );
+        setActivities(filtered.slice(0, 5));
+      })
+      .catch(() => {
+        if (isMounted) setActivities([]);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [activityFilter]);
+
+  useEffect(() => {
+    let isMounted = true;
+    fetchProductsList()
+      .then((productsData) => {
+        if (!isMounted) return;
+        const lowStock = (productsData ?? []).filter(
+          (p) => Number(p?.quantity ?? 0) <= 70
+        );
+        setLowStockProducts(lowStock);
+      })
+      .catch(() => {
+        if (isMounted) setLowStockProducts([]);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [queuePriorityFilter]);
+
   const loadPaginatedOrders = useCallback(() => {
     let isMounted = true;
     setTableLoading(true);
@@ -183,29 +225,33 @@ export default function PurchaseOrdersPage() {
             title="Total Purchase Orders"
             value={stats?.total}
             subtitle="Total created POs"
-            icon={ASSETS.ICONS.TPO.src}
+            icon={ASSETS.ICONS.VENDOR_PEOPLE.src}
             tone="blue"
+            iconVariant="padded"
           />
           <MetricCard
             title="Pending Orders"
             value={stats?.pending}
             subtitle="Still Processing"
-            icon={ASSETS.ICONS.PENDING_ORDER.src}
-            tone="amber"
+            icon={ASSETS.ICONS.VENDOR_PEOPLE.src}
+            tone="green"
+            iconVariant="padded"
           />
           <MetricCard
             title="Completed Orders"
             value={stats?.completed}
             subtitle="Successfully delivered"
-            icon={ASSETS.ICONS.COMPLETE_ORDER.src}
-            tone="green"
+            icon={ASSETS.ICONS.VENDOR_PEOPLE_ADD.src}
+            tone="amber"
+            iconVariant="padded"
           />
           <MetricCard
             title="Cancelled Orders"
             value={stats?.canceled}
             subtitle="Cancelled before completion"
-            icon={ASSETS.ICONS.CANCEL_ORDER.src}
-            tone="red"
+            icon={ASSETS.ICONS.VENDOR_ACTIVE_PO.src}
+            tone="dark"
+            iconVariant="padded"
           />
         </div>
 
@@ -238,15 +284,9 @@ export default function PurchaseOrdersPage() {
                 </tr>
               </thead>
               <tbody>
-                {activities?.length > 0 ? (
-                  activities
-                    ?.filter((act) =>
-                      activityFilter === "All Activity"
-                        ? true
-                        : (act?.activity || "PO Created").toLowerCase().includes(activityFilter.toLowerCase())
-                    )
-                    .map((act, i) => (
-                    <tr key={act?.id || i}>
+                {(activities?.length ?? 0) > 0 ? (
+                  activities?.map((act, i) => (
+                    <tr key={act?.id ?? i}>
                       <td>{act?.activity || "PO Created"}</td>
                       <td>{act?.sku || `PO-102${i}`}</td>
                       <td>{`Update regarding ${act?.product || "order"}`}</td>

@@ -172,21 +172,24 @@ export default function ProductsPage() {
                       <td><div className={`${styles.skeletonBone} ${styles.skeletonW55}`} /></td>
                     </tr>
                   ))
-                ) : products.length > 0 ? (
-                  products.map((p: ProductItem, idx: number) => {
-                    const rowId = p.id || idx;
-                    const name = p.productName || "Product";
-                    const vendor = p.vendor?.vendorName || p.vendor?.name || "No Vendor";
-                    const sku = p.sku || `SKU-${idx + 1}`;
-                    const category = p.category?.categoryName || "General";
-                    const price = p.sellingPrice || 0;
-                    const imageUrl = p.imageUrl || ASSETS.IMAGES.DASHBOARD_PRODUCT.src;
-                    const isInactive = p.status === "Inactive" || p.status === "Archived" || p.status === "Out of Stock";
+                ) : (products?.length ?? 0) > 0 ? (
+                  products?.map((p: ProductItem, idx: number) => {
+                    const rowId = p?.id ?? idx;
+                    const name = p?.productName || "Product";
+                    const vendor = p?.vendor?.vendorName || p?.vendor?.name || "No Vendor";
+                    const sku = p?.sku || `SKU-${idx + 1}`;
+                    const category = p?.category?.categoryName || "General";
+                    const price = p?.sellingPrice ?? 0;
+                    const imageUrl = p?.imageUrl || ASSETS.IMAGES.DASHBOARD_PRODUCT.src;
+                    const isInactive =
+                      p?.status === "Inactive" ||
+                      p?.status === "Archived" ||
+                      p?.status === "Out of Stock";
 
                     return (
                       <tr
                         key={rowId}
-                        onClick={() => p.id && router.push(`/products/add?id=${p.id}&mode=view`)}
+                        onClick={() => p?.id && router.push(`/products/add?id=${p.id}&mode=view`)}
                         className={styles.clickableRow}
                       >
                         <td>

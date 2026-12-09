@@ -68,16 +68,16 @@
 .red { background: var(--tone-red-bg); }
 .amber { background: var(--tone-amber-bg); }
 .indigo { background: var(--tone-indigo-bg); }
-.teal { background: #f0fdfa; }
+.teal { background: var(--tone-teal-bg); }
 
-.solidBlue { background: #2563eb; }
-.solidGreen { background: #16a34a; }
-.solidPurple { background: #7c2d92; }
-.solidTeal { background: #0f766e; }
-.solidRed { background: #dc2626; }
-.solidAmber { background: #f59e0b; }
-.solidIndigo { background: #4338ca; }
-.solidDark { background: #1f2937; }
+.solidBlue { background: var(--primary); }
+.solidGreen { background: var(--success); }
+.solidPurple { background: var(--purple-deep); }
+.solidTeal { background: var(--teal-deep); }
+.solidRed { background: var(--danger); }
+.solidAmber { background: var(--warning-accent); }
+.solidIndigo { background: var(--indigo-deep); }
+.solidDark { background: var(--neutral-dark); }
 
 .valueRow {
   display: flex;
@@ -90,7 +90,7 @@
   font-size: 32px;
   line-height: normal;
   font-weight: 700;
-  color: var(--text, #1f2937);
+  color: var(--neutral-dark);
 }
 
 .subtitle {

@@ -24,7 +24,7 @@ export const ASSETS = {
     REPORT_INVENTORY_VALUE: { src: "/icons/report-inventory-value.svg", alt: "Inventory value", width: 14, height: 14 },
     REPORT_TODAYS_REVENUE: { src: "/icons/report-todays-revenue.svg", alt: "Today's revenue", width: 14, height: 14 },
     REPORT_TOTAL_ORDERS: { src: "/icons/report-total-orders.svg", alt: "Todays total orders", width: 14, height: 14 },
-    REPORT_TODAYS_SALES: { src: "/icons/report-todays-sales.svg", alt: "Today's sales", width: 14, height: 14 },
+    REPORT_TODAYS_SALES: { src: "/salselogo.png", alt: "Today's sales", width: 30, height: 30 },
     INVOICE_TOTAL: { src: "/invoice/total invoice.png", alt: "Total invoice", width: 30, height: 30 },
     INVOICE_TODAY: { src: "/invoice/today invoice.png", alt: "Today's invoice", width: 30, height: 30 },
     INVOICE_OVERALL_VALUE: { src: "/invoice/overall invoice value.png", alt: "Overall invoice value", width: 30, height: 30 },
