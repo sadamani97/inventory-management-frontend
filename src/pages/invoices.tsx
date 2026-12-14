@@ -18,6 +18,7 @@ import {
   PurchaseOrderItem,
 } from "@/lib/dashboardApi";
 import { ASSETS } from "@/constants/assets";
+import { formatCompactCurrency } from "@/lib/activityHelpers";
 import styles from "@/styles/pages/invoices.module.css";
 import { FiDownload, FiSearch } from "react-icons/fi";
 
@@ -138,12 +139,6 @@ export default function InvoicesPage() {
   const [isInvoiceDetailOpen, setIsInvoiceDetailOpen] = useState(false);
   const [selectedInvoiceNumber, setSelectedInvoiceNumber] = useState<string | null>(null);
 
-  const formatCompactCurrency = (value: number) => {
-    if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
-    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
-    return `₹${Number(value).toLocaleString("en-IN")}`;
-  };
-
   const normalizeSearchValue = (value: string) => value.trim().replace(/\s+/g, " ");
 
   const filterInvoicesByQuery = useCallback(
@@ -220,7 +215,7 @@ export default function InvoicesPage() {
         value: formatCompactCurrency(avgInvoiceValue),
         subtitle: "",
         icon: ASSETS.IMAGES.INVOICE_AVERAGE_VALUE.src,
-        tone: "amber" as MetricCardTone,
+        tone: "orange" as MetricCardTone,
       },
     ];
   }, [salesInvoices, purchaseInvoices]);
@@ -493,6 +488,7 @@ export default function InvoicesPage() {
               subtitle={card.subtitle}
               icon={card.icon}
               tone={card.tone}
+              iconVariant="padded"
               loading={tableLoading}
             />
           ))}

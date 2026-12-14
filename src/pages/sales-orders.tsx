@@ -12,9 +12,11 @@ import styles from "@/styles/pages/salesOrders.module.css";
 import { FiDownload, FiPlus, FiSearch, FiEye, FiEdit2, FiShoppingCart, FiDollarSign, FiUsers, FiFileText, FiTrash2 } from "react-icons/fi";
 import Pagination from "@/components/ui/Pagination";
 import ExportDialog from "@/components/ui/ExportDialog";
+import CustomSelect from "@/components/ui/CustomSelect";
 import SalesOrderModal, { SalesOrderMode } from "@/components/dashboard/SalesOrderModal";
 import MetricCard from "@/components/common/MetricCard";
 import { ASSETS } from "@/constants/assets";
+import { formatActivityTimestamp, formatCompactCurrency } from "@/lib/activityHelpers";
 import { toast } from "react-toastify";
 
 export default function SalesOrdersPage() {
@@ -143,24 +145,26 @@ export default function SalesOrdersPage() {
           />
           <MetricCard
             title="Total Order Value"
-            value={stats?.totalOrderValueFormatted || "₹0"}
+            value={formatCompactCurrency(stats?.totalOrderValue)}
             subtitle="Revenue Generated"
             icon={ASSETS.ICONS.SALES_TOTAL_VALUE.src}
             tone="green"
           />
           <MetricCard
             title="Average Order Value"
-            value={stats?.averageOrderValueFormatted || "₹0"}
+            value={formatCompactCurrency(stats?.averageOrderValue)}
             subtitle="Avg Spend/Customer"
             icon={ASSETS.ICONS.SALES_AVG_VALUE.src}
-            tone="purple"
+            tone="indigo"
+            iconVariant="padded"
           />
           <MetricCard
             title="Active Buyers"
             value={stats?.activeBuyers?.toLocaleString() || "0"}
             subtitle="Unique Customers"
             icon={ASSETS.ICONS.SALES_ACTIVE_BUYERS.src}
-            tone="amber"
+            tone="orange"
+            iconVariant="padded"
           />
         </div>
 
@@ -179,7 +183,6 @@ export default function SalesOrdersPage() {
           <div className={styles?.listControls}>
             <div className={styles?.leftControls}>
               <div className={styles?.searchBox}>
-                <FiSearch color="var(--text-muted)" />
                 <input
                   type="text"
                   placeholder="Search by Orders ID/Customer..."
@@ -189,24 +192,39 @@ export default function SalesOrdersPage() {
                     setCurrentPage(1);
                   }}
                 />
+                <FiSearch className={styles?.searchIcon} />
               </div>
             </div>
             <div className={styles?.rightControls}>
-              <select
-                className={styles.statusFilterSelect}
+              <CustomSelect
+                options={[
+                  { label: "Status", value: "All Status" },
+                  { label: "Paid", value: "Paid" },
+                  { label: "Pending", value: "Pending" },
+                  { label: "Draft", value: "Draft" },
+                  { label: "Completed", value: "Completed" },
+                  { label: "Cancelled", value: "Cancelled" },
+                ]}
                 value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e?.target?.value);
+                onChange={(val) => {
+                  setStatusFilter(val);
                   setCurrentPage(1);
                 }}
+                width="120px"
+                height="35px"
+              />
+              <button
+                type="button"
+                className={styles?.seeAllBtn}
+                onClick={() => {
+                  setStatusFilter("All Status");
+                  setSearchQuery("");
+                  setCurrentPage(1);
+                  setPageSize(totalOrdersCount > 10 ? totalOrdersCount : 50);
+                }}
               >
-                <option value="All Status">Status: All</option>
-                <option value="Paid">Paid</option>
-                <option value="Pending">Pending</option>
-                <option value="Draft">Draft</option>
-                <option value="Completed">Completed</option>
-                <option value="Cancelled">Cancelled</option>
-              </select>
+                See all
+              </button>
             </div>
           </div>
 
@@ -249,7 +267,7 @@ export default function SalesOrdersPage() {
                         <td className={styles.semiboldCell}>
                           ₹{Number(so?.totalAmount || 0).toLocaleString()}
                         </td>
-                        <td>{formatTime(so?.createdAt || so?.orderDate)}</td>
+                        <td>{formatActivityTimestamp(so?.createdAt || so?.orderDate)}</td>
                         <td>
                           <span className={`${styles?.statusBadge} ${getStatusBadgeClass(so?.status)}`}>
                             {String(so?.status || "Pending")}

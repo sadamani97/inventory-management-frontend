@@ -3,6 +3,7 @@ import styles from "@/styles/pages/reports.module.css";
 import MetricCard from "@/components/common/MetricCard";
 import { ASSETS } from "@/constants/assets";
 import { ReportKpiData } from "@/lib/reportApi";
+import { formatCompactCurrency } from "@/lib/activityHelpers";
 
 interface ReportStatCardsProps {
   data: ReportKpiData | null;
@@ -10,12 +11,6 @@ interface ReportStatCardsProps {
 }
 
 export default function ReportStatCards({ data, loading }: ReportStatCardsProps) {
-  const formatCompactCurrency = (value: number) => {
-    if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
-    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
-    return `₹${Number(value).toLocaleString()}`;
-  };
-
   const cards = [
     {
       title: "Inventory Value",

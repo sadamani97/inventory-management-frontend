@@ -15,9 +15,9 @@
 
 .pageTitle {
   margin: 0;
-  font-size: 30px;
-  letter-spacing: -0.5px;
-  color: var(--text);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--neutral-dark);
 }
 
 .headerActions {
@@ -53,15 +53,15 @@
 .summaryGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+  gap: 16px;
 }
 
 .tableCard {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
   box-shadow: var(--shadow-sm);
-  padding: 18px 20px 16px;
+  padding: 20px;
 }
 
 .tableHeaderRow {
@@ -76,8 +76,8 @@
 .tableTitle {
   margin: 0;
   font-size: 20px;
-  font-weight: 800;
-  color: var(--text);
+  font-weight: 600;
+  color: var(--neutral-dark);
 }
 
 .tableControls {

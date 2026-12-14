@@ -22,11 +22,11 @@ export default function MetricCard({
   iconVariant = "full",
   loading = false,
 }: MetricCardProps) {
-  const normalizedTone = tone === "orange" ? "amber" : tone;
+  const normalizedTone = tone;
   const isPadded = iconVariant === "padded";
   const toneClass = isPadded
     ? styles[`solid${normalizedTone.charAt(0).toUpperCase()}${normalizedTone.slice(1)}`] || styles.solidBlue
-    : styles[normalizedTone] || styles.blue;
+    : styles[normalizedTone === "orange" ? "amber" : normalizedTone] || styles.blue;
 
   if (loading) {
     return (
